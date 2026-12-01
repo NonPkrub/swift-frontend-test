@@ -1,4 +1,5 @@
 import Header from '#/components/features/header'
+import { FlagEditor } from './components/flag-editor'
 
 function YourCode() {
   return (
@@ -7,6 +8,7 @@ function YourCode() {
         title="Create Your Code Here"
         subTitle="คุณสามารถเขียนโค้ดของคุณได้ที่นี่และลบโค๊ดตัวอย่างทิ้งได้เลย"
       />
+      <FlagEditor />
     </section>
   )
 }

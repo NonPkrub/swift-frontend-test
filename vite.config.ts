@@ -15,7 +15,10 @@ const config = defineConfig({
     devtools({ eventBusConfig: { port: 0 } }),
     tsconfigPaths({ projects: ['./tsconfig.json'] }),
     tailwindcss(),
-    tanstackStart(),
+    // Not under Vitest: Start pre-bundles React for the browser environment, so a component's
+    // `import { useState } from 'react'` got a second React copy while react-dom (loaded natively
+    // by Testing Library) used the real one, and every hook threw "reading 'useState'" of null.
+    ...(process.env.VITEST ? [] : [tanstackStart()]),
     viteReact(),
   ],
 })
