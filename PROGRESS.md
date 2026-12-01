@@ -43,5 +43,6 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 - [ ] 2. `pnpm format` fails on 14 starter files. Either run `pnpm check` once (a style-only commit) or leave them. Decide before ticket 07's clean build.
 
 ## Log
+- 12-01 night: NOTES.md started with Production notes (Monaco CDN, `pnpm audit` 180 advisories grouped by origin, TanStack Start XSS + Zod advisories, no unsafe HTML, build 692 KB, devtools stripped). Researched; nothing upgraded.
 
 - 2026-12-01: ticket 01. Installed with corepack pnpm@10.20.0. Format hook proven on `src/lib/utils.ts`, and the Stop hook blocked on a planted TS2322 and cleared after the fix. Fixed two base errors (an unused `GalleryVerticalEnd` import failing tsc, an inline type import failing eslint) and the `pnpm dev` hang (devtools event-bus port, see Workarounds). Recursive Group spike: three levels, add/remove, nested error path, 1 jsdom test (verified it fails without `.min(1)` and with a wrong path). Chose a plain `form` + `name` component over `withForm`/`withFieldGroup` because of TS2589.
