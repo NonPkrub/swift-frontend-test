@@ -1,5 +1,6 @@
 # Frontend: Feature Flag Editor
 
+Progress and session log for this half: @PROGRESS.md. Update it before stopping.
 Brief + rubric: `src/pages/code-challenge/feature-flag-form/README.md`. Required output: `expected.json` in `assignment.tsx`.
 Rubric /20: targeting rules (recursive groups, roles) **7** · tanstack form + zod **5** · structure **4** · JSON preview + errors **4**.
 
