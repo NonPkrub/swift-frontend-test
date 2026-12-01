@@ -12,7 +12,7 @@ This is a local exam build. These are the known gaps and what production would c
 - Production: add `monaco-editor` and pass it to `loader.config({ monaco })` so it is bundled and served from our own origin.
 
 ### `pnpm audit` reports 180 advisories: almost all are tooling
-Grouped by the direct dependency they come through:
+Grouped by the direct dependency they come through (rows add up to 181 because one advisory arrives through two dependencies):
 
 | Via | Advisories | Ships to the browser? |
 |---|---:|---|
