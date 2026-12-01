@@ -5,7 +5,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 ## Now
 
 - Ticket 01 done: packages installed, both hooks proven, recursive Group pattern settled (see Decided). Next: ticket 02, flag basics + live JSON preview.
-- Run commands as `corepack pnpm@10.20.0 <script>` (see Workarounds). Lint needs the eslint path until Open item 1 is settled.
+- Run commands as `corepack pnpm@10.20.0 <script>` (see Workarounds). Lint: `corepack pnpm@10.20.0 lint` (eslint is a direct devDependency now).
 - Tickets: `.scratch/feature-flag-editor/issues/` in the workspace (01-07). Spec: `.scratch/feature-flag-editor/spec.md`.
 
 ## Done
