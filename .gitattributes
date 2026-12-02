@@ -1,0 +1,5 @@
+# Here too, not only at the workspace root: the public repo is a split of this folder, and
+# without this a Windows clone (core.autocrlf=true) checks out CRLF and `pnpm format` fails.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

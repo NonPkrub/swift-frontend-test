@@ -97,7 +97,7 @@ The form is on the left and the live JSON preview is on the right. On a phone th
 ### 3. Run the tests
 
 ```bash
-pnpm test                               # 48 Vitest unit and component tests
+pnpm test                               # 49 Vitest unit and component tests
 pnpm exec playwright install chromium   # first time only: downloads the browser
 pnpm e2e                                # 4 Playwright tests in Chromium
 ```
@@ -124,3 +124,7 @@ corepack pnpm@10.20.0 exec tsc --noEmit
 ```
 
 Why: on my machine `pnpm` was not on PATH, and plain `corepack pnpm` picked pnpm 12. Corepack 0.34, which ships with Node.js 24, cannot start pnpm 12. It looks for `bin/pnpm.cjs`, and pnpm 12 ships `bin/pnpm.mjs`.
+
+Node.js 25 and newer do not ship Corepack. There, install pnpm itself with `npm install -g pnpm@10.20.0` and use plain `pnpm`.
+
+`install` ends with a warning that it ignored the build scripts of `msw` and `unrs-resolver`. Nothing here needs them, and every command above passes without them.
