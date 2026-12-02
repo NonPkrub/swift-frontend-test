@@ -4,8 +4,9 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 
 ## Now
 
-- Ticket 05 done: a problem count beside the preview (a live region, with a "Show problems" submit that reveals every error and focuses the first), errors shown on touch or submit and linked to their controls, every control named per row ("Group 1.1 condition 2 value", "Rule 2 Serve"), a visible focus outline, rule moves that keep focus, 44px touch targets on phones, and the starter's theme tokens repaired (see Decided, Theme). Next: ticket 07 (README with `docs/screenshots/editor-*.png`, NOTES, clean build), then the bonus 06.
-- Run commands as `corepack pnpm@10.20.0 <script>` (see Workarounds): `test`, `exec tsc --noEmit`, `lint .`, `e2e` (starts or reuses the dev server on port 3000; rewrites the two screenshots on every run).
+- The frontend is complete except the optional ticket 06 (drag-and-drop for rules) and the ship review. Ticket 07 done: README "How to run (candidate)" (every command run), NOTES (structure, recursion, ADR 0002 differences, Group and Role, errors, a11y, testing, known limits, changes outside `your-codes`), a style-only Prettier commit, and a clean gate: tsc, lint, 48 unit tests, 4 e2e, `format`, `build`.
+- Next: the ship review (`.scratch/ship/issues/02-pre-ship-review.md`), then ticket 06 only if time allows.
+- Run commands as `corepack pnpm@10.20.0 <script>` (see Workarounds): `test`, `exec tsc --noEmit`, `lint`, `format`, `build`, `e2e` (starts or reuses the dev server on port 3000; `SCREENSHOTS=1` rewrites `docs/screenshots/editor-*.png`).
 - Tickets: `.scratch/feature-flag-editor/issues/` in the workspace (01-07). Spec: `.scratch/feature-flag-editor/spec.md`.
 
 ## Done
@@ -15,7 +16,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 - [x] Targeting rules, flat conditions
 - [x] Recursive groups
 - [x] Error summary, a11y, polish
-- [ ] README, NOTES, clean build
+- [x] README, NOTES, clean build
 - [ ] Bonus: drag-and-drop for rules (only if Friday has time)
 
 ## Decided
@@ -53,14 +54,18 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 - **TS2589 also hits field error types**: TanStack derives `field.state.meta.errors` from the form validator's _input_ type, so with the real `Flag` there every `rules[${number}].*` field's errors failed TS2589 (tsc reports only the first). Typing the validator as `StandardSchemaV1<FlagValues>` fixes it at the source.
 - **A moved row's `form.Field` renders once with its old path.** When `name` changes, `useField` swaps its FieldApi with a setState during render but still runs `children` once with the old one (react-form 1.28.6 `useField.tsx` ~line 217 and 751). After a remove that path is past the end of the array, so the value is `undefined`. Render props that dereference their value return `null` for that pass (`RuleGroup` members, `ConditionRow` operator); React discards that render. Any new render prop under a keyed array needs the same. Ticket 04 added none (the group number is computed after the guard); "removing a nested group renumbers the groups after it" fails if the `RuleGroup` guard is removed.
 - Testing Library's auto-cleanup needs Vitest globals, which are off. A test file with more than one render needs `afterEach(cleanup)`.
-- The working tree was checked out as CRLF before `.gitattributes` (`eol=lf`) landed. `prettier --check` then flags 38 files. With `--end-of-line auto` it flags 14 (starter shadcn/ui files, md, json). That is base state, not touched.
+- The working tree was checked out as CRLF before `.gitattributes` (`eol=lf`) landed (`core.autocrlf=true` here), so `prettier --check` flagged 40 files. Fixed locally on 12-02: the 41 `w/crlf` files from `git ls-files --eol` were converted to LF with `sed -i 's/
+$//'`, then `git add` on each refreshed the stale index stat (no content change, `git diff --cached` empty). A fresh clone gets LF from `.gitattributes`.
+- **Touched state does not follow a row removed inside a group.** TanStack's array meta shift (`updateIndex`, form-core 1.28.6 `metaHelper.ts`) rewrites only the first `[n]` in a path, which is the rule index for any group member. Probe (form-core only, `rules[0].members` vs `members`, remove index 0 with index 2 touched): nested gives touched `[false,false,true]`, top-level `[false,true,true]`. So a touched error under a moved condition hides until edited again; the message, the count and "Show problems" are unaffected. Documented in NOTES as a known limit, not patched.
 
 ## Open
 
 - [x] 1. `eslint@10.2.0` added as a direct devDependency (12-01, user approved; same version the lockfile already held). `pnpm lint` and `pnpm check` now find it.
-- [ ] 2. `pnpm format` fails on 14 starter files. Either run `pnpm check` once (a style-only commit) or leave them. Decide before ticket 07's clean build.
+- [x] 2. `pnpm format` failed on 11 starter files (plus 3 of ours). Decided: one style-only commit, `prettier --write` on those 11 files only (12-02, 37827b5). tsc, lint, unit, e2e and build passed after it.
 
 ## Log
+
+- 12-02 night: ticket 07. Style-only commit (prettier on 11 starter files; tsc, lint, 48 unit, 4 e2e, build green after it). README "How to run (candidate)": install, dev, test, Playwright browser install, e2e, `SCREENSHOTS=1`, tsc, lint, format, build, and the `corepack pnpm@10.20.0` fallback, each run here. NOTES: structure, recursion, ADR 0002 table, Group and Role, error timing, a11y, testing, known limits (new: touched state in nested arrays, probed), changes outside `your-codes`; Production notes bundle size (699 kB) and lockfile sentence corrected. CLAUDE.md, NOTES, PROGRESS formatted. Final gate all green, `pnpm format` passes.
 - 12-02: `pnpm e2e` no longer rewrites the committed screenshots; set `SCREENSHOTS=1` to regenerate `docs/screenshots/editor-{phone,desktop}.png` (a plain run left a modified PNG in git).
 
 - 12-02 late: ticket 05. 48 Vitest tests (+4 jsdom: pristine form shows no errors and "No problems"; a touched key shows its linked error, "1 problem", preview still has output; untouched problems counted but hidden until "Show problems", which reveals both and focuses the first; errors survive remounts under StrictMode). Existing tests moved to per-row names. Mutants each turned a test red: errors shown untouched, no `aria-describedby`, count only touched, no focus after submit, submit not touching, no focus after move, preview blank while invalid, count or message read from field meta. 2 new Playwright specs: `keyboard.e2e.ts` (Tab/Shift+Tab/Enter/Space/arrows only: add a rule, edit its condition, add and remove a nested group, move the rule, check the outline at each stop and that Tab leaves Monaco; red with `focusRing` emptied) and `layout.e2e.ts` (390 and 1280: `scrollWidth <= clientWidth`, every form control >= 44px tall on the phone, screenshots to `docs/screenshots/`). Found and fixed: the starter's theme tokens (no `@theme` mapping, no light values), errors lost on field remount, a hydration mismatch from DOM ids. `pnpm build` passes.
