@@ -5,8 +5,8 @@ function YourCode() {
   return (
     <section>
       <Header
-        title="Create Your Code Here"
-        subTitle="คุณสามารถเขียนโค้ดของคุณได้ที่นี่และลบโค๊ดตัวอย่างทิ้งได้เลย"
+        title="Feature Flag Editor"
+        subTitle="Set a flag's variations, targeting rules and default, and see its JSON as you type."
       />
       <FlagEditor />
     </section>

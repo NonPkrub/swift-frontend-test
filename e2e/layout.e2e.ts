@@ -47,7 +47,10 @@ for (const { name, width, height } of sizes) {
     await page.setViewportSize({ width, height: fullHeight })
     await page
       .locator('section', {
-        has: page.getByRole('heading', { name: 'Create Your Code Here' }),
+        has: page.getByRole('heading', {
+          name: 'Feature Flag Editor',
+          exact: true,
+        }),
       })
       // Only rewrite the committed PNGs when asked (SCREENSHOTS=1), so a plain
       // `pnpm e2e` never leaves changed files behind.
