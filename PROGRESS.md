@@ -4,7 +4,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 
 ## Now
 
-- The frontend is complete except the optional ticket 06 (drag-and-drop for rules) and the ship review. Ticket 07 done: README "How to run (candidate)" (every command run), NOTES (structure, recursion, ADR 0002 differences, Group and Role, errors, a11y, testing, known limits, changes outside `your-codes`), a style-only Prettier commit, and a clean gate: tsc, lint, 49 unit tests, 4 e2e, `format`, `build`. A fresh-clone e2e check on 12-02 found and fixed 2 validation bugs and 2 `pnpm format` failures (Log).
+- The frontend is complete, including the optional ticket 06 (drag-and-drop for rules), except the ship review. Ticket 07 done: README "How to run (candidate)" (every command run), NOTES (structure, recursion, ADR 0002 differences, Group and Role, errors, a11y, testing, known limits, changes outside `your-codes`), a style-only Prettier commit, and a clean gate: tsc, lint, 49 unit tests, 4 e2e, `format`, `build`. A fresh-clone e2e check on 12-02 found and fixed 2 validation bugs and 2 `pnpm format` failures (Log).
 - Next: the ship review (`.scratch/ship/issues/02-pre-ship-review.md`), then ticket 06 only if time allows.
 - Run commands as `corepack pnpm@10.20.0 <script>` (see Workarounds): `test`, `exec tsc --noEmit`, `lint`, `format`, `build`, `e2e` (starts or reuses the dev server on port 3000; `SCREENSHOTS=1` rewrites `docs/screenshots/editor-*.png`).
 - Tickets: `.scratch/feature-flag-editor/issues/` in the workspace (01-07). Spec: `.scratch/feature-flag-editor/spec.md`.
@@ -17,7 +17,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 - [x] Recursive groups
 - [x] Error summary, a11y, polish
 - [x] README, NOTES, clean build
-- [ ] Bonus: drag-and-drop for rules (only if Friday has time)
+- [x] Bonus: drag-and-drop for rules
 
 ## Decided
 
@@ -64,6 +64,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 
 ## Log
 
+- 12-02: ticket 06, drag-and-drop for rules (`components/rule-list.tsx`). Native HTML DnD, no new package: an `aria-hidden` grip handle (lucide `GripVertical`, already a dependency) is the only draggable element; dropping on a rule calls the same `move(from, to)` as Up/Down (`field.moveValue`, focus follows). One `useState` `{ from, over }` (UI state, not form data) dims the dragged rule and draws a 3px line on the edge where it will land. New `e2e/drag.e2e.ts`: dragging from the name input moves nothing, dragging rule 2's handle onto rule 1 swaps the preview's queries, then Up and Down still work. Proven to fail twice: the drop moving the rule onto itself, and the whole card made draggable (the input drag then moved the rule). Gate: tsc, lint, format, 49 unit, 7 e2e, build.
 - 12-02: dark-mode Playwright spec (`e2e/dark-mode.e2e.ts`): toggle Auto -> Light -> Dark and "Auto" on a dark OS both give a dark page (luminance < 0.2) and Monaco `vs-dark`; no sideways scroll at 390px in dark. Proven to fail when Monaco is forced to the light theme. 6 e2e total.
 - 12-02 e2e check (fresh clone of `split/frontend`, README "How to run" step by step, 11 exploratory Playwright scenarios in a scratch spec). Every README step ran; `pnpm format` failed on 63 files in the Windows clone (CRLF: the root `.gitattributes` is not in the split) and on `PROGRESS.md` everywhere (no blank line after `## Log`). Fixed both: `frontend/.gitattributes`, the blank line. Two validation bugs found and fixed test-first: an `in` list of only commas (`, ,`) passed and printed `role in []` (now "Enter at least one value"; `listItems` in `schema/operators.ts` is the one list parser for the schema and the query); a duplicate variation name marked only the later copy, so typing a duplicate into the earlier one showed no message there (now every copy). README: Node 25 has no Corepack, the ignored build-scripts warning. Gate: tsc, lint, format, 49 unit, 4 e2e, build.
 - 12-02: Swift's brief `feature-flag-form/README.md` restored to its original bytes (the style commit had re-padded a table) and added to `.prettierignore`; full gate re-run green (format, tsc, lint, 48 unit, 4 e2e, build).

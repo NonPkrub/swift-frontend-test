@@ -1,5 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { GripVertical } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { newRule } from '../logic/factories'
@@ -13,6 +14,9 @@ import { VariationSelect } from './variation-select'
 // id, so moving it carries its inputs along; labels name the position ("Rule 2").
 export function RuleList({ form }: { form: FlagForm }) {
   const listRef = useRef<HTMLDivElement>(null)
+  // The rule being dragged and the rule under the pointer, by index. Only set during a drag,
+  // and the list does not change until the drop, so the indices stay valid.
+  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null)
   return (
     <form.Field name="rules" mode="array">
       {(field) => {
@@ -41,13 +45,64 @@ export function RuleList({ form }: { form: FlagForm }) {
             )}
             {rules.map((rule, i) => {
               const n = i + 1
+              // Where a drop would land: a line on the target's top edge when the dragged rule
+              // moves up, on its bottom edge when it moves down. None over the rule itself.
+              const landing =
+                drag && drag.over === i && drag.from !== i
+                  ? drag.from > i
+                    ? 'shadow-[inset_0_3px_0_var(--foreground)]'
+                    : 'shadow-[inset_0_-3px_0_var(--foreground)]'
+                  : ''
               return (
                 <fieldset
                   key={rule.id}
                   aria-label={`Rule ${n}`}
-                  className="min-w-0 space-y-3 rounded-lg border border-border p-2 sm:p-3"
+                  className={`min-w-0 space-y-3 rounded-lg border border-border p-2 sm:p-3 ${landing} ${drag?.from === i ? 'opacity-50' : ''}`}
+                  // Only a rule drag is a drop target here. Other drags (text from an input)
+                  // keep the browser's default behaviour.
+                  onDragOver={(e) => {
+                    if (!drag) return
+                    e.preventDefault() // allows the drop
+                    if (drag.over !== i) setDrag({ from: drag.from, over: i })
+                  }}
+                  onDrop={(e) => {
+                    if (!drag) return
+                    e.preventDefault() // stops an input under the pointer inserting the drag text
+                    setDrag(null)
+                    move(drag.from, i) // the Up/Down path: field.moveValue, then focus follows
+                  }}
                 >
                   <div className="flex flex-wrap items-center gap-2">
+                    {/* Drag is a mouse shortcut for Up/Down, which keyboard and screen reader
+                        users already have, so the handle is hidden from assistive tech and is
+                        not focusable. Only the handle is draggable, so selecting text in an
+                        input never starts a rule drag. */}
+                    <span
+                      aria-hidden="true"
+                      draggable
+                      title="Drag to reorder"
+                      className={`${tap} flex w-6 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing`}
+                      onDragStart={(e) => {
+                        e.dataTransfer.effectAllowed = 'move'
+                        // Firefox starts a drag only when some data is set.
+                        e.dataTransfer.setData('text/plain', '')
+                        // Show the whole rule under the pointer, not just the handle.
+                        const card = e.currentTarget.closest('fieldset')
+                        if (card) {
+                          const box = card.getBoundingClientRect()
+                          e.dataTransfer.setDragImage(
+                            card,
+                            e.clientX - box.left,
+                            e.clientY - box.top,
+                          )
+                        }
+                        setDrag({ from: i, over: i })
+                      }}
+                      // Fires after a drop or a cancelled drag (Esc, released outside a rule).
+                      onDragEnd={() => setDrag(null)}
+                    >
+                      <GripVertical className="size-4" />
+                    </span>
                     <form.Field name={`rules[${i}].name`}>
                       {(sub) => (
                         <Input
