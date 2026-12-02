@@ -1,3 +1,5 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+# Swift's brief: keep its bytes exactly as given.
+src/pages/code-challenge/feature-flag-form/README.md

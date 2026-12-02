@@ -64,6 +64,7 @@ $//'`, then `git add` on each refreshed the stale index stat (no content change,
 - [x] 2. `pnpm format` failed on 11 starter files (plus 3 of ours). Decided: one style-only commit, `prettier --write` on those 11 files only (12-02, 37827b5). tsc, lint, unit, e2e and build passed after it.
 
 ## Log
+- 12-02: Swift's brief `feature-flag-form/README.md` restored to its original bytes (the style commit had re-padded a table) and added to `.prettierignore`; full gate re-run green (format, tsc, lint, 48 unit, 4 e2e, build).
 
 - 12-02 night: ticket 07. Style-only commit (prettier on 11 starter files; tsc, lint, 48 unit, 4 e2e, build green after it). README "How to run (candidate)": install, dev, test, Playwright browser install, e2e, `SCREENSHOTS=1`, tsc, lint, format, build, and the `corepack pnpm@10.20.0` fallback, each run here. NOTES: structure, recursion, ADR 0002 table, Group and Role, error timing, a11y, testing, known limits (new: touched state in nested arrays, probed), changes outside `your-codes`; Production notes bundle size (699 kB) and lockfile sentence corrected. CLAUDE.md, NOTES, PROGRESS formatted. Final gate all green, `pnpm format` passes.
 - 12-02: `pnpm e2e` no longer rewrites the committed screenshots; set `SCREENSHOTS=1` to regenerate `docs/screenshots/editor-{phone,desktop}.png` (a plain run left a modified PNG in git).

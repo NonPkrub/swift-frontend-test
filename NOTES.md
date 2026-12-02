@@ -116,7 +116,7 @@ Monaco loads from jsDelivr at run time. See "The JSON preview loads its editor f
 - `vite.config.ts`. The dev tools event bus uses a port the OS picks, because the default 4206 made `vite dev` hang on a Windows machine. Vitest runs without the TanStack Start plugin, which loaded a second copy of React. `PROGRESS.md` Workarounds has the details.
 - `src/components/app-sidebar.tsx` and `src/lib/utils.ts`. Two starter errors are fixed: an unused import that failed `tsc` and an inline type import that failed ESLint.
 - `package.json`. `eslint` is a direct dev dependency, `@playwright/test` is added, and there is an `e2e` script.
-- One style-only commit ran Prettier over 11 starter files, so `pnpm format` passes.
+- One style-only commit ran Prettier over 10 starter files, so `pnpm format` passes. Swift's brief (`src/pages/code-challenge/feature-flag-form/README.md`) keeps its original bytes and is listed in `.prettierignore`.
 
 ## Production notes
 
