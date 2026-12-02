@@ -51,7 +51,13 @@ for (const { name, width, height } of sizes) {
       // `pnpm e2e` never leaves changed files behind.
       .screenshot(
         process.env.SCREENSHOTS
-          ? { path: `docs/screenshots/editor-${name}.png` }
+          ? {
+              path: `docs/screenshots/editor-${name}.png`,
+              // Hide the dev-only TanStack Devtools button and panel in the
+              // README shots; the CSS applies only while capturing.
+              style:
+                '[aria-label="Open TanStack Devtools"], #tanstack_devtools { display: none !important; }',
+            }
           : {},
       )
   })
