@@ -1,5 +1,6 @@
-import type { Flag, Variation } from '../schema/flag'
+import type { Flag, Rule, Variation } from '../schema/flag'
 import type { Condition, Group } from '../schema/group'
+import type { Operator } from '../schema/operators'
 
 // The brief's sample flag: the editor opens with it, so the preview starts as expected.json.
 export function sampleFlag(): Flag {
@@ -10,6 +11,14 @@ export function sampleFlag(): Flag {
     type: 'boolean',
     variations: [newVariation('on', 'true'), newVariation('off', 'false')],
     defaultVariation: 'off',
+    rules: [
+      {
+        ...newRule(1),
+        variation: 'on',
+        percentage: '50',
+        group: newGroup([newCondition('group', '==', 'beta')]),
+      },
+    ],
   }
 }
 
@@ -18,12 +27,28 @@ export function newVariation(name = '', value = ''): Variation {
   return { id: crypto.randomUUID(), name, value }
 }
 
-export function newCondition(): Condition {
+// The author picks the served variation, so a new rule serves none until then.
+export function newRule(n: number): Rule {
+  return {
+    id: crypto.randomUUID(),
+    name: `Rule ${n}`,
+    variation: '',
+    percentage: '',
+    group: newGroup(),
+  }
+}
+
+export function newCondition(
+  attribute = '',
+  operator: Operator = '==',
+  value = '',
+): Condition {
   return {
     kind: 'condition',
     id: crypto.randomUUID(),
-    attribute: '',
-    value: '',
+    attribute,
+    operator,
+    value,
   }
 }
 

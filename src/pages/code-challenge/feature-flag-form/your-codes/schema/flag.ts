@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { groupSchema } from './group'
 
 export const flagTypes = ['boolean', 'string', 'number'] as const
 export type FlagType = (typeof flagTypes)[number]
@@ -18,6 +19,20 @@ const variationSchema = z.object({
   value: z.string(),
 })
 
+const ruleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  variation: z.string(),
+  // Kept as text like variation values; empty means no rollout percentage.
+  percentage: z
+    .string()
+    .refine(
+      (value) => value === '' || (/^\d+$/.test(value) && Number(value) <= 100),
+      'Enter a whole number from 0 to 100',
+    ),
+  group: groupSchema,
+})
+
 export const flagSchema = z
   .object({
     key: z
@@ -31,6 +46,7 @@ export const flagSchema = z
     type: z.enum(flagTypes),
     variations: z.array(variationSchema).min(2, 'Add at least two variations'),
     defaultVariation: z.string(),
+    rules: z.array(ruleSchema),
   })
   // Rules that compare fields with each other. Each issue names the exact path of the field
   // it belongs to, so the form shows it under that field.
@@ -53,6 +69,15 @@ export const flagSchema = z
         })
       }
     })
+    flag.rules.forEach((rule, i) => {
+      if (!names.includes(rule.variation)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rules', i, 'variation'],
+          message: 'Choose one of the variations',
+        })
+      }
+    })
     if (!names.includes(flag.defaultVariation)) {
       ctx.addIssue({
         code: 'custom',
@@ -64,3 +89,4 @@ export const flagSchema = z
 
 export type Flag = z.infer<typeof flagSchema>
 export type Variation = Flag['variations'][number]
+export type Rule = Flag['rules'][number]

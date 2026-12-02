@@ -1,9 +1,16 @@
 import type { Flag, FlagType } from '../schema/flag'
+import { buildQuery } from './query'
 
 // Form values -> the GoFeatureFlag config the preview shows. Ids never reach the output, and
-// optional keys are added only when they carry something (no empty metadata, no disable: false).
+// optional keys are added only when they carry something (no empty metadata, no disable: false,
+// no empty targeting). Keys are written in the brief's order, which JSON.stringify keeps.
 export function toOutput(flag: Flag) {
   const description = flag.description.trim()
+  const targeting = flag.rules.map((rule) => ({
+    query: buildQuery(rule.group),
+    ...(rule.percentage === '' ? {} : { percentage: Number(rule.percentage) }),
+    variation: rule.variation,
+  }))
   return {
     flags: {
       [flag.key]: {
@@ -13,6 +20,7 @@ export function toOutput(flag: Flag) {
             typedValue(flag.type, variation.value),
           ]),
         ),
+        ...(targeting.length === 0 ? {} : { targeting }),
         defaultRule: { variation: flag.defaultVariation },
         ...(description === '' ? {} : { metadata: { description } }),
         ...(flag.enabled ? {} : { disable: true }),

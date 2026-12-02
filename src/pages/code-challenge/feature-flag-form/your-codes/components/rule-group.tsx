@@ -33,7 +33,10 @@ export function RuleGroup({ form, name, onRemove }: Props) {
       </form.Field>
       <form.Field name={`${name}.members`} mode="array">
         {(field) => {
-          const members: Group['members'] = field.state.value
+          // When this group moves to a new index, TanStack runs this once more with the old
+          // path before re-rendering with the new one. After a remove that path is gone.
+          const members: Group['members'] | undefined = field.state.value
+          if (members === undefined) return null
           const error = field.state.meta.errors[0]?.message
           return (
             <div className="space-y-2">

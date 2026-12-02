@@ -1,7 +1,11 @@
 import { FieldError } from './field-error'
 import type { FlagForm } from './use-flag-form'
 
-type Props = { form: FlagForm; name: 'defaultVariation'; label: string }
+type Props = {
+  form: FlagForm
+  name: 'defaultVariation' | `rules[${number}].variation`
+  label: string
+}
 
 // A select over the flag's current variation names. When the chosen name is renamed or
 // removed, no option matches, so React shows the first enabled option ("Choose a variation")

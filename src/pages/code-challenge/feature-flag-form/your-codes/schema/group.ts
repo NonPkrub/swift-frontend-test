@@ -1,12 +1,28 @@
 import { z } from 'zod'
+import { OPERATORS } from './operators'
+import type { Operator } from './operators'
 
-// ponytail: operator and the attribute/value rules arrive with their error display in ticket 03.
-export const conditionSchema = z.object({
-  kind: z.literal('condition'),
-  id: z.string(),
-  attribute: z.string(),
-  value: z.string(),
-})
+export const conditionSchema = z
+  .object({
+    kind: z.literal('condition'),
+    id: z.string(),
+    attribute: z.string().min(1, 'Enter an attribute'),
+    // Object.keys is typed string[]; these are exactly the table's keys.
+    operator: z.enum(Object.keys(OPERATORS) as [Operator, ...Operator[]]),
+    value: z.string(),
+  })
+  // Every operator except pr compares against something, so it needs a value.
+  .superRefine((condition, ctx) => {
+    const { input } = OPERATORS[condition.operator]
+    if (input !== 'none' && condition.value.trim() === '') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['value'],
+        message:
+          input === 'list' ? 'Enter at least one value' : 'Enter a value',
+      })
+    }
+  })
 
 // Zod 4 recursion: a getter lets the schema reference itself, and z.infer still works.
 // The return type is spelled out because the array is wrapped (.min, union); without it

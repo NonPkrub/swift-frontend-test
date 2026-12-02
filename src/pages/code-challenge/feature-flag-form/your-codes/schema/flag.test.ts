@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest'
-import { newVariation, sampleFlag } from '../logic/factories'
+import {
+  newCondition,
+  newGroup,
+  newVariation,
+  sampleFlag,
+} from '../logic/factories'
 import { flagSchema } from './flag'
+import type { Rule } from './flag'
+import type { Condition } from './group'
 
 // Each case asserts where the error lands, because that path is the field it shows under.
 const errorPaths = (input: unknown) =>
@@ -18,8 +25,9 @@ test('the key must be lowercase letters, digits and hyphens, and is required', (
 
 test('a flag needs at least two variations', () => {
   const flag = sampleFlag()
+  // Dropping `on` also leaves the sample's rule serving a variation that no longer exists.
   expect(errorPaths({ ...flag, variations: flag.variations.slice(1) })).toEqual(
-    [['variations']],
+    [['variations'], ['rules', 0, 'variation']],
   )
 })
 
@@ -77,6 +85,69 @@ test('each variation value must fit the flag type', () => {
       ],
     }),
   ).toBeUndefined()
+})
+
+// The sample with its one rule changed, or with that rule's root group holding one condition.
+const withRule = (changes: Partial<Rule>) => {
+  const flag = sampleFlag()
+  return { ...flag, rules: [{ ...flag.rules[0], ...changes }] }
+}
+const withCondition = (changes: Partial<Condition>) =>
+  withRule({
+    group: newGroup([{ ...newCondition('group', '==', 'beta'), ...changes }]),
+  })
+const conditionPath = (field: string) => [
+  'rules',
+  0,
+  'group',
+  'members',
+  0,
+  field,
+]
+
+test('a rule must serve an existing variation', () => {
+  expect(errorPaths(withRule({ variation: 'missing' }))).toEqual([
+    ['rules', 0, 'variation'],
+  ])
+  expect(errorPaths(withRule({ variation: '' }))).toEqual([
+    ['rules', 0, 'variation'],
+  ])
+})
+
+test('a rollout percentage is empty or a whole number from 0 to 100', () => {
+  expect(errorPaths(withRule({ percentage: '101' }))).toEqual([
+    ['rules', 0, 'percentage'],
+  ])
+  expect(errorPaths(withRule({ percentage: '2.5' }))).toEqual([
+    ['rules', 0, 'percentage'],
+  ])
+  expect(errorPaths(withRule({ percentage: '-1' }))).toEqual([
+    ['rules', 0, 'percentage'],
+  ])
+  expect(errorPaths(withRule({ percentage: '' }))).toBeUndefined()
+  expect(errorPaths(withRule({ percentage: '0' }))).toBeUndefined()
+  expect(errorPaths(withRule({ percentage: '100' }))).toBeUndefined()
+})
+
+test('a condition needs an attribute, and a value unless its operator is pr', () => {
+  expect(errorPaths(withCondition({ attribute: '' }))).toEqual([
+    conditionPath('attribute'),
+  ])
+  expect(errorPaths(withCondition({ value: '' }))).toEqual([
+    conditionPath('value'),
+  ])
+  expect(errorPaths(withCondition({ operator: 'in', value: ' ' }))).toEqual([
+    conditionPath('value'),
+  ])
+  expect(
+    errorPaths(withCondition({ operator: 'pr', value: '' })),
+  ).toBeUndefined()
+})
+
+test("a rule's root group cannot be empty", () => {
+  expect(errorPaths(withRule({ group: newGroup([]) }))).toEqual([
+    ['rules', 0, 'group', 'members'],
+  ])
 })
 
 test('the default rule must name an existing variation', () => {

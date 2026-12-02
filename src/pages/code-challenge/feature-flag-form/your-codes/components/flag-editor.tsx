@@ -5,8 +5,9 @@ import { Input } from '#/components/ui/input'
 import { newVariation } from '../logic/factories'
 import { toOutput } from '../logic/to-output'
 import { flagTypes, valueFitsType } from '../schema/flag'
-import type { FlagType } from '../schema/flag'
+import type { Flag, FlagType } from '../schema/flag'
 import { FieldError } from './field-error'
+import { RuleList } from './rule-list'
 import { useFlagForm } from './use-flag-form'
 import { VariationSelect } from './variation-select'
 
@@ -162,6 +163,11 @@ export function FlagEditor() {
         </fieldset>
 
         <fieldset className={sectionClass}>
+          <legend className="px-1 font-semibold">Targeting rules</legend>
+          <RuleList form={form} />
+        </fieldset>
+
+        <fieldset className={sectionClass}>
           <legend className="px-1 font-semibold">Default rule</legend>
           <VariationSelect form={form} name="defaultVariation" label="Serve" />
         </fieldset>
@@ -174,7 +180,8 @@ export function FlagEditor() {
             <Editor
               height="32rem"
               language="json"
-              value={JSON.stringify(toOutput(values), null, 2)}
+              // The form types each group as unknown (use-flag-form.ts); the values are a Flag.
+              value={JSON.stringify(toOutput(values as Flag), null, 2)}
               options={{
                 readOnly: true,
                 minimap: { enabled: false },

@@ -2,20 +2,49 @@ import { expect, test } from 'vitest'
 import { sampleFlag } from './factories'
 import { toOutput } from './to-output'
 
-test('the sample flag: typed variations and the default rule, nothing else', () => {
-  expect(toOutput(sampleFlag())).toStrictEqual({
-    flags: {
-      'my-new-feature': {
-        variations: { on: true, off: false },
-        defaultRule: { variation: 'off' },
-      },
+// expected.json from the brief (assignment.tsx), typed out by hand.
+const expected = {
+  flags: {
+    'my-new-feature': {
+      variations: { on: true, off: false },
+      targeting: [
+        { query: "group == 'beta'", percentage: 50, variation: 'on' },
+      ],
+      defaultRule: { variation: 'off' },
     },
+  },
+}
+
+test("the sample flag produces exactly the brief's expected.json, key order included", () => {
+  expect(toOutput(sampleFlag())).toStrictEqual(expected)
+  expect(JSON.stringify(toOutput(sampleFlag()), null, 2)).toBe(
+    JSON.stringify(expected, null, 2),
+  )
+})
+
+test('a rule without a percentage has no percentage key', () => {
+  const flag = sampleFlag()
+  const output = toOutput({
+    ...flag,
+    rules: [{ ...flag.rules[0], percentage: '' }],
+  })
+  expect(output.flags['my-new-feature'].targeting).toStrictEqual([
+    { query: "group == 'beta'", variation: 'on' },
+  ])
+})
+
+test('no rules: targeting is left out', () => {
+  const output = toOutput({ ...sampleFlag(), rules: [] })
+  expect(output.flags['my-new-feature']).toStrictEqual({
+    variations: { on: true, off: false },
+    defaultRule: { variation: 'off' },
   })
 })
 
 test('a description adds metadata and a disabled flag adds disable: true', () => {
   const output = toOutput({
     ...sampleFlag(),
+    rules: [],
     description: 'New checkout page',
     enabled: false,
   })
@@ -26,7 +55,6 @@ test('a description adds metadata and a disabled flag adds disable: true', () =>
     disable: true,
   })
 })
-
 test('a blank description is left out', () => {
   const output = toOutput({ ...sampleFlag(), description: '   ' })
   expect(output.flags['my-new-feature']).not.toHaveProperty('metadata')
