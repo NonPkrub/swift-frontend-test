@@ -47,6 +47,12 @@ for (const { name, width, height } of sizes) {
       .locator('section', {
         has: page.getByRole('heading', { name: 'Create Your Code Here' }),
       })
-      .screenshot({ path: `docs/screenshots/editor-${name}.png` })
+      // Only rewrite the committed PNGs when asked (SCREENSHOTS=1), so a plain
+      // `pnpm e2e` never leaves changed files behind.
+      .screenshot(
+        process.env.SCREENSHOTS
+          ? { path: `docs/screenshots/editor-${name}.png` }
+          : {},
+      )
   })
 }
