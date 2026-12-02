@@ -20,7 +20,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 
 ## Decided
 
-- Match `expected.json` over real GoFeatureFlag: a number `percentage`, single quotes (ADR 0002).
+- Match `expected.json` over real GoFeatureFlag: a number `percentage`, single quotes (ADR 0002, `docs/adr/0002-match-expected-json-over-real-gofeatureflag.md`).
 - A Group is a recursive AND/OR bracket of conditions. Role is a suggested attribute name.
 - Native `<select>`/checkbox styled with Tailwind; no `shadcn add`, no new packages.
 - Each rule, group and condition gets `crypto.randomUUID()` as its React key (`logic/factories.ts`).
