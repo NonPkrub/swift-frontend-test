@@ -53,7 +53,11 @@ export const flagSchema = z
   .superRefine((flag, ctx) => {
     const names = flag.variations.map((variation) => variation.name)
     flag.variations.forEach((variation, i) => {
-      if (variation.name !== '' && names.indexOf(variation.name) !== i) {
+      // Every copy gets the error, so it shows under whichever one was just typed.
+      if (
+        variation.name !== '' &&
+        names.indexOf(variation.name) !== names.lastIndexOf(variation.name)
+      ) {
         ctx.addIssue({
           code: 'custom',
           path: ['variations', i, 'name'],

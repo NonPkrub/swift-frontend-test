@@ -1,4 +1,4 @@
-import { OPERATORS } from '../schema/operators'
+import { OPERATORS, listItems } from '../schema/operators'
 import type { Condition, Group } from '../schema/group'
 
 // A rule's root group -> its query string. Only nested groups get parentheses, so a root group
@@ -17,13 +17,8 @@ export function buildQuery(group: Group): string {
 function conditionQuery({ attribute, operator, value }: Condition) {
   const { input } = OPERATORS[operator]
   if (input === 'none') return `${attribute} ${operator}`
-  if (input === 'list') {
-    const items = value
-      .split(',')
-      .map((item) => item.trim())
-      .filter((item) => item !== '')
-    return `${attribute} ${operator} [${items.map(literal).join(', ')}]`
-  }
+  if (input === 'list')
+    return `${attribute} ${operator} [${listItems(value).map(literal).join(', ')}]`
   return `${attribute} ${operator} ${literal(value)}`
 }
 

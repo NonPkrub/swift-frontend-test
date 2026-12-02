@@ -67,6 +67,7 @@ The brief asks for "Group & Role management" and does not define either word. I 
 - A message shows once its field is touched. A fresh form shows no errors.
 - **Show problems** submits the form. Submitting touches every field, so every message shows, and focus moves to the first invalid control.
 - Two kinds of error show on an untouched field, because they come from editing a different field. One is a rule or default that points at a renamed or removed variation. The other is a group left empty after its last member was removed.
+- A duplicate variation name puts its error on every copy, so the message shows under the name just typed, whichever copy it is.
 - The problem count beside the preview counts every field that has an issue, touched or not. It describes the output, so the preview keeps showing JSON while the count says the JSON is invalid. The count equals the number of messages that **Show problems** reveals.
 
 ## Accessibility
@@ -81,7 +82,7 @@ The brief asks for "Group & Role management" and does not define either word. I 
 
 ## Testing
 
-- 48 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names.
+- 49 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names.
 - 4 Playwright tests in `e2e/` load the real page in Chromium. They check the first-load output, the keyboard walk-through, and the layout at 390px and 1280px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.

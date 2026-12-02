@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { OPERATORS } from './operators'
+import { OPERATORS, listItems } from './operators'
 import type { Operator } from './operators'
 
 export const conditionSchema = z
@@ -11,10 +11,15 @@ export const conditionSchema = z
     operator: z.enum(Object.keys(OPERATORS) as [Operator, ...Operator[]]),
     value: z.string(),
   })
-  // Every operator except pr compares against something, so it needs a value.
+  // Every operator except pr compares against something, so it needs a value; a list needs
+  // at least one item, so ", ," is as empty as "".
   .superRefine((condition, ctx) => {
     const { input } = OPERATORS[condition.operator]
-    if (input !== 'none' && condition.value.trim() === '') {
+    const empty =
+      input === 'list'
+        ? listItems(condition.value).length === 0
+        : condition.value.trim() === ''
+    if (input !== 'none' && empty) {
       ctx.addIssue({
         code: 'custom',
         path: ['value'],

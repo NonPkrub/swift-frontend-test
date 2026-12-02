@@ -39,7 +39,10 @@ test('variation names are required and unique', () => {
       ...flag,
       variations: [on, { ...on, id: 'x' }, ...flag.variations.slice(1)],
     }),
-  ).toEqual([['variations', 1, 'name']])
+  ).toEqual([
+    ['variations', 0, 'name'],
+    ['variations', 1, 'name'],
+  ])
   expect(
     errorPaths({
       ...flag,
@@ -137,6 +140,10 @@ test('a condition needs an attribute, and a value unless its operator is pr', ()
     conditionPath('value'),
   ])
   expect(errorPaths(withCondition({ operator: 'in', value: ' ' }))).toEqual([
+    conditionPath('value'),
+  ])
+  // Only commas and spaces is still no item; the query would read `group in []`.
+  expect(errorPaths(withCondition({ operator: 'in', value: ' , ,' }))).toEqual([
     conditionPath('value'),
   ])
   expect(

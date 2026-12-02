@@ -19,3 +19,11 @@ export const OPERATORS = {
 >
 
 export type Operator = keyof typeof OPERATORS
+
+// A list input's items: split on commas, trimmed, blanks dropped. The schema's "needs a value"
+// check and the query builder both read a list through this, so they never disagree.
+export const listItems = (value: string) =>
+  value
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item !== '')

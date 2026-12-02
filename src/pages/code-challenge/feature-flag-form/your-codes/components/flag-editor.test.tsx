@@ -70,6 +70,18 @@ test('renaming or removing the default variation shows the error under the defau
   ).toBeTruthy()
 })
 
+test('typing a name another variation already has shows the error under the typed field', () => {
+  render(<FlagEditor />)
+  const onName = screen.getByLabelText('Variation 1 name')
+
+  fireEvent.change(onName, { target: { value: 'off' } })
+  const describedBy = onName.getAttribute('aria-describedby')
+  expect(onName.getAttribute('aria-invalid')).toBe('true')
+  expect(describedBy && document.getElementById(describedBy)?.textContent).toBe(
+    'Variation names must be unique',
+  )
+})
+
 const targeting = () =>
   JSON.parse(preview()).flags['my-new-feature'].targeting as Array<{
     query: string
