@@ -5,12 +5,12 @@ type Issues = Partial<Record<string, Array<{ message: string }>>>
 // rather than from each field's own meta, because TanStack clears a field's errors when its
 // component unmounts (FieldApi.mount's cleanup), and fields remount when a row moves into a
 // removed row's index, or in StrictMode right after mounting.
-export const formIssues = (state: { errorMap: { onChange?: unknown } }) =>
-  (state.errorMap.onChange ?? {}) as Issues
+export const formIssues = (state: { errorMap: { onChange?: Issues } }) =>
+  state.errorMap.onChange ?? {}
 
 type Field = {
   name: string
-  form: { state: { errorMap: { onChange?: unknown } } }
+  form: { state: { errorMap: { onChange?: Issues } } }
   state: { meta: { isTouched: boolean } }
 }
 

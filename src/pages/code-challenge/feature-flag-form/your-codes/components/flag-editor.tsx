@@ -9,7 +9,6 @@ import { cn } from '#/lib/utils'
 import { newVariation } from '../logic/factories'
 import { toOutput } from '../logic/to-output'
 import { flagSchema, flagTypes, valueFitsType } from '../schema/flag'
-import type { FlagType } from '../schema/flag'
 import { focusRing, selectClass, tap } from './classes'
 import { fieldError, formIssues } from './field-error'
 import { RuleList } from './rule-list'
@@ -155,7 +154,10 @@ export function FlagEditor() {
                   className={selectClass}
                   value={field.state.value}
                   onChange={(e) => {
-                    const next = e.target.value as FlagType
+                    // The option values are the type list, so this finds one; the lookup
+                    // turns the select's string into a typed FlagType without a cast.
+                    const next = flagTypes.find((t) => t === e.target.value)
+                    if (next === undefined) return
                     field.handleChange(next)
                     // Clear values that no longer fit, so a number flag never holds "true".
                     form.getFieldValue('variations').forEach((variation, i) => {

@@ -203,6 +203,21 @@ test("a condition's value input follows its operator: a list for in, none for pr
   expect(targeting()[0].query).toBe('group pr')
 })
 
+test('changing the type clears values that no longer fit, and the preview prints the new type', () => {
+  render(<FlagEditor />)
+  type(screen.getByRole('combobox', { name: 'Type' }), 'number')
+  const on = screen.getByLabelText<HTMLInputElement>('Variation 1 value')
+  expect(on.value).toBe('')
+  expect(errorOf(on)).toBe('Enter a number')
+
+  type(on, '1')
+  type(screen.getByLabelText('Variation 2 value'), '0')
+  expect(JSON.parse(preview()).flags['my-new-feature'].variations).toEqual({
+    on: 1,
+    off: 0,
+  })
+})
+
 // Errors: the count beside the preview covers every problem in the output; a field shows its own
 // error once touched, and submitting ("Show problems") touches them all.
 const status = () => screen.getByRole('status').textContent

@@ -34,6 +34,15 @@ So the form's value type, `FlagValues` in `components/use-flag-form.ts`, holds e
 
 The form's validator is `{ '~standard': flagSchema['~standard'] }`, the Standard Schema interface of the Zod schema, typed against `FlagValues`. That interface is all TanStack calls. I did not pass the Zod object itself for two reasons. TanStack's dev tools run `JSON.stringify` on the form options, and the recursive schema is circular, so the dev server crashed. The Zod type there also brought TS2589 back on every rule field's error type.
 
+### Casts and `any`
+
+The app code has one cast and one `any` type. Each is safe for the reason given.
+
+- `Object.keys(OPERATORS) as [Operator, ...Operator[]]` in `schema/group.ts`. TypeScript types `Object.keys` as `string[]` on purpose, and `z.enum` needs a non-empty tuple of the literal keys. At runtime the array is exactly the table's keys, and the first test in `logic/query.test.ts` pins that list.
+- `AnyForm` in `components/rule-group.tsx` passes `any` for all 12 type arguments of `ReactFormExtendedApi`, because the typed form fails with TS2589 (above). So the render props in `rule-group.tsx` and `condition-row.tsx` read `field.state.value` as `any`. The two reads that the code branches on are annotated with their real types, `Group['members'] | undefined` and `Operator | undefined`. The others pass a string from an input to `handleChange`. The form-level Zod schema checks the whole tree on every change, and the preview parses it again before printing, so a wrong shape shows as an error and never reaches the output.
+- Gone after review: `values as Flag` (the preview now uses `flagSchema.safeParse`), `e.target.value as FlagType` (the type select looks the value up in `flagTypes`), and `as Issues` in `field-error.tsx` (TanStack already types the form validator's result as field name to issues, so the parameter is typed with that shape).
+- Tests cast `JSON.parse` results and `window.monaco` to the shape they read. A wrong shape fails the test.
+
 ## Output format and the GoFeatureFlag differences
 
 The preview runs `flagSchema.safeParse(values)` on every change. When the whole schema passes, it prints `toOutput` of the parsed flag through `JSON.stringify(..., null, 2)` in a read-only Monaco editor. On first load it equals the brief's `expected.json`, which is in `assignment.tsx`. While the form is invalid, the preview keeps the last valid output (see "When errors show").
