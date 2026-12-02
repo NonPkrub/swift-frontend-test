@@ -1,9 +1,10 @@
 import { useId } from 'react'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
+import { cn } from '#/lib/utils'
 import { OPERATORS } from '../schema/operators'
 import type { Operator } from '../schema/operators'
-import { tap } from './classes'
+import { selectClass, tap } from './classes'
 import { fieldError } from './field-error'
 import type { AnyForm } from './rule-group'
 
@@ -61,7 +62,7 @@ export function ConditionRow({ form, name, label, onRemove }: Props) {
             <>
               <select
                 aria-label={`${label} operator`}
-                className={`${tap} rounded-lg border border-input bg-background px-2 text-base sm:text-sm`}
+                className={cn(selectClass, 'w-auto')}
                 value={operator}
                 onChange={(e) => field.handleChange(e.target.value)}
               >

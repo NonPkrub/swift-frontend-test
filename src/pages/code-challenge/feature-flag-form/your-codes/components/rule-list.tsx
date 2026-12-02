@@ -3,8 +3,9 @@ import { flushSync } from 'react-dom'
 import { GripVertical } from 'lucide-react'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
+import { cn } from '#/lib/utils'
 import { newRule } from '../logic/factories'
-import { tap } from './classes'
+import { labelText, tap } from './classes'
 import { fieldError } from './field-error'
 import { RuleGroup } from './rule-group'
 import type { FlagForm } from './use-flag-form'
@@ -57,7 +58,11 @@ export function RuleList({ form }: { form: FlagForm }) {
                 <fieldset
                   key={rule.id}
                   aria-label={`Rule ${n}`}
-                  className={`min-w-0 space-y-3 rounded-lg border border-border p-2 sm:p-3 ${landing} ${drag?.from === i ? 'opacity-50' : ''}`}
+                  className={cn(
+                    'min-w-0 space-y-3 rounded-lg border border-border p-2 sm:p-3',
+                    landing,
+                    drag?.from === i && 'opacity-50',
+                  )}
                   // Only a rule drag is a drop target here. Other drags (text from an input)
                   // keep the browser's default behaviour.
                   onDragOver={(e) => {
@@ -81,7 +86,10 @@ export function RuleList({ form }: { form: FlagForm }) {
                       aria-hidden="true"
                       draggable
                       title="Drag to reorder"
-                      className={`${tap} flex w-6 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing`}
+                      className={cn(
+                        tap,
+                        'flex w-6 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing',
+                      )}
                       onDragStart={(e) => {
                         e.dataTransfer.effectAllowed = 'move'
                         // Firefox starts a drag only when some data is set.
@@ -107,7 +115,7 @@ export function RuleList({ form }: { form: FlagForm }) {
                       {(sub) => (
                         <Input
                           aria-label={`Rule ${n} name`}
-                          className={`${tap} basis-40 flex-1`}
+                          className={cn(tap, 'basis-40 flex-1')}
                           value={sub.state.value}
                           onChange={(e) => sub.handleChange(e.target.value)}
                         />
@@ -161,7 +169,7 @@ export function RuleList({ form }: { form: FlagForm }) {
                         return (
                           <div className="space-y-1">
                             <label className="block space-y-1">
-                              <span className="text-sm font-medium">
+                              <span className={labelText}>
                                 <span className="sr-only">Rule {n} </span>
                                 Rollout percentage
                               </span>

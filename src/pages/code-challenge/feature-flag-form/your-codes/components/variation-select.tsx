@@ -1,4 +1,4 @@
-import { selectClass } from './classes'
+import { labelText, selectClass } from './classes'
 import { fieldError } from './field-error'
 import type { FlagForm } from './use-flag-form'
 
@@ -22,7 +22,7 @@ export function VariationSelect({ form, name, label, context }: Props) {
         return (
           <div className="space-y-1">
             <label className="block space-y-1">
-              <span className="text-sm font-medium">
+              <span className={labelText}>
                 {context && <span className="sr-only">{context} </span>}
                 {label}
               </span>

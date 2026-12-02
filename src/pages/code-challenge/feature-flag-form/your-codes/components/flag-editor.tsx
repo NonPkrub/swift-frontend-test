@@ -9,7 +9,7 @@ import { cn } from '#/lib/utils'
 import { newVariation } from '../logic/factories'
 import { toOutput } from '../logic/to-output'
 import { flagSchema, flagTypes, valueFitsType } from '../schema/flag'
-import { focusRing, selectClass, tap } from './classes'
+import { focusRing, labelText, selectClass, tap } from './classes'
 import { fieldError, formIssues } from './field-error'
 import { RuleList } from './rule-list'
 import { useFlagForm } from './use-flag-form'
@@ -18,7 +18,6 @@ import { VariationSelect } from './variation-select'
 
 const sectionClass =
   'min-w-0 space-y-3 rounded-xl border border-border p-3 sm:p-4'
-const labelText = 'text-sm font-medium'
 
 // Monaco paints its own colors, so it follows the page theme: the starter's theme toggle puts a
 // `dark` class on <html>. The server renders no editor, so it reports light.

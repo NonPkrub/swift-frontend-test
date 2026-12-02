@@ -3,7 +3,7 @@ import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 import { newCondition, newGroup } from '../logic/factories'
 import type { Group } from '../schema/group'
-import { tap } from './classes'
+import { labelText, selectClass, tap } from './classes'
 import { ConditionRow } from './condition-row'
 import { fieldError } from './field-error'
 
@@ -48,12 +48,12 @@ export function RuleGroup({ form, name, label, onRemove }: Props) {
               onRemove && 'ml-2 sm:ml-4',
             )}
           >
-            <legend className="px-1 text-sm font-medium">{label}</legend>
+            <legend className={cn('px-1', labelText)}>{label}</legend>
             <form.Field name={`${name}.combinator`}>
               {(sub) => (
                 <select
                   aria-label={`${label} combinator`}
-                  className={`${tap} rounded-lg border border-input bg-background px-2 text-base sm:text-sm`}
+                  className={cn(selectClass, 'w-auto')}
                   value={sub.state.value}
                   onChange={(e) => sub.handleChange(e.target.value)}
                 >
