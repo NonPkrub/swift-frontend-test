@@ -67,3 +67,60 @@ pnpm dev
 4. **ความสมบูรณ์แบบของ UI/UX:** เนื่องจากโจทย์เป็นการจำลองระบบจริง ให้ทำ UI/UX ออกมาให้ดีและใช้ประโยชน์จาก Tailwind CSS ให้ได้มากที่สุด
 
 ขอให้โชคดี! 🍀
+
+## How to run (candidate)
+
+Run every command from this `frontend/` folder. Design decisions and trade-offs are in [`NOTES.md`](NOTES.md).
+
+### 1. Install
+
+You need Node.js 20.19, or 22.12 and newer, which is the range Vite 7 supports, and pnpm. I tested with Node.js 24.11.0 and pnpm 10.20.0.
+
+```bash
+pnpm install
+```
+
+### 2. Run the editor
+
+```bash
+pnpm dev
+```
+
+Open http://localhost:3000/code-challenge/feature-flag-form. The dashboard at http://localhost:3000 also links to it.
+
+The form is on the left and the live JSON preview is on the right. On a phone they stack.
+
+![The editor at 1280px: the form beside the JSON preview](docs/screenshots/editor-desktop.png)
+
+![The editor at 390px with a nested group and its errors shown](docs/screenshots/editor-phone.png)
+
+### 3. Run the tests
+
+```bash
+pnpm test                               # 48 Vitest unit and component tests
+pnpm exec playwright install chromium   # first time only: downloads the browser
+pnpm e2e                                # 4 Playwright tests in Chromium
+```
+
+`pnpm e2e` starts the dev server on port 3000, or uses the one that is already running there. It does not change the screenshots above. To regenerate them, run `SCREENSHOTS=1 pnpm e2e` in Bash.
+
+### 4. Type check, lint, format check and build
+
+```bash
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm format    # prettier --check, changes no file
+pnpm build
+```
+
+### If `pnpm` does not start
+
+Run pnpm through Corepack at the version this project uses. Put `corepack pnpm@10.20.0` where each command above says `pnpm`:
+
+```bash
+corepack pnpm@10.20.0 install
+corepack pnpm@10.20.0 dev
+corepack pnpm@10.20.0 exec tsc --noEmit
+```
+
+Why: on my machine `pnpm` was not on PATH, and plain `corepack pnpm` picked pnpm 12. Corepack 0.34, which ships with Node.js 24, cannot start pnpm 12. It looks for `bin/pnpm.cjs`, and pnpm 12 ships `bin/pnpm.mjs`.
