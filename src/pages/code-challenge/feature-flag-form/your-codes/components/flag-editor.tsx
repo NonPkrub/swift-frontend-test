@@ -73,12 +73,6 @@ export function FlagEditor() {
   const formRef = useRef<HTMLFormElement>(null)
   // Re-renders this component only when the type changes, to swap the value inputs.
   const type = useStore(form.store, (state) => state.values.type)
-  // A problem is a field with an error, touched or not, so the count describes the output and
-  // equals the number of messages a submit reveals.
-  const problems = useStore(
-    form.store,
-    (state) => Object.keys(formIssues(state)).length,
-  )
 
   // Submitting touches every field, which shows every error. flushSync renders that before focus
   // moves to the first invalid control, so a keyboard user lands on a problem.
@@ -287,31 +281,41 @@ export function FlagEditor() {
           )}
         >
           <h2 className="mr-auto font-semibold">JSON preview</h2>
-          {/* A live region: screen readers announce the count whenever it changes. */}
-          <p
-            role="status"
-            className={cn(
-              'text-sm',
-              problems
-                ? 'font-medium text-destructive'
-                : 'text-muted-foreground',
-            )}
+          {/* A problem is a field with an error, touched or not, so the count equals the number
+              of messages a submit reveals. Only this part re-renders when the count changes. */}
+          <form.Subscribe
+            selector={(state) => Object.keys(formIssues(state)).length}
           >
-            {problems === 0
-              ? 'No problems'
-              : `${problems} problem${problems === 1 ? '' : 's'}: preview shows the last valid flag`}
-          </p>
-          {problems > 0 && (
-            <Button
-              type="submit"
-              form={formId}
-              variant="outline"
-              size="sm"
-              className={tap}
-            >
-              Show problems
-            </Button>
-          )}
+            {(problems) => (
+              <>
+                {/* A live region: screen readers announce the count whenever it changes. */}
+                <p
+                  role="status"
+                  className={cn(
+                    'text-sm',
+                    problems
+                      ? 'font-medium text-destructive'
+                      : 'text-muted-foreground',
+                  )}
+                >
+                  {problems === 0
+                    ? 'No problems'
+                    : `${problems} problem${problems === 1 ? '' : 's'}: preview shows the last valid flag`}
+                </p>
+                {problems > 0 && (
+                  <Button
+                    type="submit"
+                    form={formId}
+                    variant="outline"
+                    size="sm"
+                    className={tap}
+                  >
+                    Show problems
+                  </Button>
+                )}
+              </>
+            )}
+          </form.Subscribe>
         </div>
         {/* Monaco takes focus on a hidden element inside it, so the frame shows keyboard focus. */}
         <div className="h-96 overflow-hidden rounded-lg border border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground lg:h-[32rem]">

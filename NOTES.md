@@ -71,6 +71,15 @@ The brief asks for "Group & Role management" and does not define either word. I 
 - The problem count beside the preview counts every field that has an issue, touched or not. The count equals the number of messages that **Show problems** reveals.
 - The preview shows only output that passed the Zod schema. Swift's brief asks for Zod validation "at every level before it becomes output", so an invalid form never prints JSON such as `"flags": { "": ... }` or `"query": " == ''"`. While there is a problem, the preview keeps the last valid flag and the status beside it says so: "2 problems: preview shows the last valid flag". My first plan kept showing the invalid output with a count next to it. The brief's rule wins over that plan.
 
+## Re-renders
+
+The brief asks for a deeply nested form with no needless re-renders. `components/re-renders.test.tsx` checks it. With two rules and a nested group, typing in one nested condition's value re-renders that value's field and nothing else in the form, whether the edit keeps the flag valid or makes it invalid and then valid again. The flag key, the variations, the other conditions and the other rule do not re-render. The test counts renders through `fieldError`, which every field that can show an error calls each time it renders.
+
+- Each `form.Field` subscribes to its own field. The array fields use `mode="array"`, which re-renders only when the array's length changes, so a rule or a group re-renders its rows only when one is added, removed or moved.
+- Parts that need wider state subscribe with a selector: the preview to the values, the problem count (a `form.Subscribe`) to the number of fields with an issue, `FlagEditor` to the flag type, and each variation select to the variations.
+- The count used to sit in `FlagEditor`, so every change in the count re-rendered the whole form. The test caught it, and moving the count into its own `form.Subscribe` fixed it.
+- Two wide re-renders are left on purpose. Changing the flag type re-renders the form, because every variation value input changes with it. Dragging a rule re-renders the rule list each time the pointer moves onto another rule, to draw where it will land.
+
 ## Accessibility
 
 - The form uses native buttons, inputs, selects and a checkbox only. Tab, Enter, Space and the arrow keys work with no custom key handlers. An end-to-end test makes a full edit with the keyboard alone.
