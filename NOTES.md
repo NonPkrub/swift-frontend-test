@@ -106,7 +106,7 @@ When the `name` of a `form.Field` changes, TanStack (react-form 1.28.6, `useFiel
 
 ### Quotes inside values are not escaped
 
-A value that contains `'` is printed as typed, so `name == 'O'Brien'` is not a valid query. The escape syntax belongs to the rule engine, and the brief does not name one. A `ponytail:` comment marks the spot in `logic/query.ts`.
+A value that contains `'` is printed as typed, so `name == 'O'Brien'` is not a valid query. The escape syntax belongs to the rule engine, and the brief does not name one. A `Known limit:` comment marks the spot in `logic/query.ts`.
 
 ### The JSON preview needs internet access
 
@@ -114,7 +114,7 @@ Monaco loads from jsDelivr at run time. See "The JSON preview loads its editor f
 
 ### Changes outside `your-codes`
 
-- `src/styles.css`, in ticket 05. The starter put its color mapping, such as `--color-border: var(--border)`, in `:root` instead of `@theme inline`. Tailwind 4 makes color classes only from `@theme`, so `border-border`, `bg-background`, `text-destructive`, `ring-ring` and the other shadcn color classes produced no CSS. Borders took the text color, and error text was never red. The fix moves the mapping into `@theme inline`, adds the light theme values the starter did not have, and gives the "auto" dark mode its dark values. `--input` is darker than shadcn's default, so field borders reach 3:1 contrast. The starter's other pages and the shadcn components now get shadcn's intended colors too. The change stays inside the theme token blocks of that one file.
+- `src/styles.css`, while polishing errors and accessibility. The starter put its color mapping, such as `--color-border: var(--border)`, in `:root` instead of `@theme inline`. Tailwind 4 makes color classes only from `@theme`, so `border-border`, `bg-background`, `text-destructive`, `ring-ring` and the other shadcn color classes produced no CSS. Borders took the text color, and error text was never red. The fix moves the mapping into `@theme inline`, adds the light theme values the starter did not have, and gives the "auto" dark mode its dark values. `--input` is darker than shadcn's default, so field borders reach 3:1 contrast. The starter's other pages and the shadcn components now get shadcn's intended colors too. The change stays inside the theme token blocks of that one file.
 - `vite.config.ts`. The dev tools event bus uses a port the OS picks, because the default 4206 made `vite dev` hang on a Windows machine. Vitest runs without the TanStack Start plugin, which loaded a second copy of React. `PROGRESS.md` Workarounds has the details.
 - `src/components/app-sidebar.tsx` and `src/lib/utils.ts`. Two starter errors are fixed: an unused import that failed `tsc` and an inline type import that failed ESLint.
 - `package.json`. `eslint` is a direct dev dependency, `@playwright/test` is added, and there is an `e2e` script.

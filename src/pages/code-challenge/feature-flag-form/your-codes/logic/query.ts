@@ -23,7 +23,7 @@ function conditionQuery({ attribute, operator, value }: Condition) {
 }
 
 // Numbers and true/false go in bare, anything else in single quotes (ADR 0002).
-// ponytail: a quote inside a value is not escaped; add escaping when a value needs one.
+// Known limit: a quote inside a value is not escaped; add escaping when a value needs one.
 function literal(value: string) {
   if (value === 'true' || value === 'false') return value
   if (/^-?\d+(\.\d+)?$/.test(value)) return value
