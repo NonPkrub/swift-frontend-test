@@ -119,6 +119,58 @@ test('rules can be added, moved and removed, and the preview follows their order
   )
 })
 
+// Groups are numbered like document sections: the root is Group 1, its first nested group is
+// Group 1.1, and every control a group owns is named after it.
+const group = (label: string) => screen.getByRole('group', { name: label })
+const click = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name }))
+const type = (input: HTMLElement, value: string) =>
+  fireEvent.change(input, { target: { value } })
+
+test('a nested group with conditions shows in the preview, and removing it restores the previous output', () => {
+  render(<FlagEditor />)
+  const before = preview()
+
+  click('Add group to Group 1')
+  type(screen.getByLabelText('Group 1.1 combinator'), 'or')
+  type(within(group('Group 1.1')).getByLabelText('Attribute'), 'role')
+  type(within(group('Group 1.1')).getByLabelText('Value'), 'admin')
+
+  click('Add group to Group 1.1')
+  click('Add condition to Group 1.1.1')
+  const deepest = within(group('Group 1.1.1'))
+  const [first, second] = deepest.getAllByLabelText('Attribute')
+  const [firstValue, secondValue] = deepest.getAllByLabelText('Value')
+  type(first, 'group')
+  type(firstValue, 'beta')
+  type(second, 'email')
+  type(deepest.getAllByLabelText('Operator')[1], 'ew')
+  type(secondValue, '@acme.com')
+  expect(targeting()[0].query).toBe(
+    "group == 'beta' and (role == 'admin' or (group == 'beta' and email ew '@acme.com'))",
+  )
+
+  click('Remove Group 1.1')
+  expect(screen.queryByRole('group', { name: 'Group 1.1' })).toBeNull()
+  expect(preview()).toBe(before)
+})
+
+test('removing a nested group renumbers the groups after it and keeps their conditions', () => {
+  render(<FlagEditor />)
+  click('Add group to Group 1')
+  click('Add group to Group 1')
+  type(within(group('Group 1.2')).getByLabelText('Attribute'), 'role')
+  type(within(group('Group 1.2')).getByLabelText('Value'), 'admin')
+
+  click('Remove Group 1.1')
+  expect(screen.queryByRole('group', { name: 'Group 1.2' })).toBeNull()
+  expect(
+    within(group('Group 1.1')).getByLabelText<HTMLInputElement>('Attribute')
+      .value,
+  ).toBe('role')
+  expect(targeting()[0].query).toBe("group == 'beta' and (role == 'admin')")
+})
+
 test("a condition's value input follows its operator: a list for in, none for pr", () => {
   render(<FlagEditor />)
   const rule = screen.getByRole('group', { name: 'Rule 1' })

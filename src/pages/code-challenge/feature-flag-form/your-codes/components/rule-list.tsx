@@ -94,7 +94,11 @@ export function RuleList({ form }: { form: FlagForm }) {
                       )}
                     </form.Field>
                   </div>
-                  <RuleGroup form={form} name={`rules[${i}].group`} />
+                  <RuleGroup
+                    form={form}
+                    name={`rules[${i}].group`}
+                    label="Group 1"
+                  />
                 </fieldset>
               )
             })}

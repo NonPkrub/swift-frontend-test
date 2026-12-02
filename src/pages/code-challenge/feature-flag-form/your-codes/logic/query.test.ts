@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import type { Group } from '../schema/group'
 import { OPERATORS } from '../schema/operators'
 import { newCondition, newGroup } from './factories'
 import { buildQuery } from './query'
@@ -35,6 +36,37 @@ test('nested groups are wrapped in parentheses', () => {
   ])
   expect(buildQuery(tree)).toBe(
     "country == 'TH' and (role == 'admin' or (email pr))",
+  )
+})
+
+const or = (members: Group['members']): Group => ({
+  ...newGroup(members),
+  combinator: 'or',
+})
+
+test('three levels deep with mixed combinators, each nested group keeps its own combinator', () => {
+  const tree = newGroup([
+    newCondition('country', '==', 'TH'),
+    or([
+      newCondition('role', '==', 'admin'),
+      newGroup([
+        newCondition('group', '==', 'beta'),
+        newCondition('email', 'ew', '@acme.com'),
+      ]),
+    ]),
+  ])
+  expect(buildQuery(tree)).toBe(
+    "country == 'TH' and (role == 'admin' or (group == 'beta' and email ew '@acme.com'))",
+  )
+})
+
+test('sibling groups, a group first, and a group holding only a group each get parentheses', () => {
+  const tree = or([
+    newGroup([newCondition('age', '>=', '18'), newCondition('age', '<', '65')]),
+    newGroup([or([newCondition('role', 'in', 'admin, editor')])]),
+  ])
+  expect(buildQuery(tree)).toBe(
+    "(age >= 18 and age < 65) or ((role in ['admin', 'editor']))",
   )
 })
 

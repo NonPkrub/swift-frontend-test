@@ -1,5 +1,6 @@
 import type { ReactFormExtendedApi } from '@tanstack/react-form'
 import { Button } from '#/components/ui/button'
+import { cn } from '#/lib/utils'
 import { newCondition, newGroup } from '../logic/factories'
 import type { Group } from '../schema/group'
 import { ConditionRow } from './condition-row'
@@ -12,16 +13,30 @@ import { ConditionRow } from './condition-row'
 // prettier-ignore
 export type AnyForm = Pick<ReactFormExtendedApi<any, any, any, any, any, any, any, any, any, any, any, any>, 'Field'>
 
-type Props = { form: AnyForm; name: string; onRemove?: () => void }
+// `label` numbers groups like document sections: a rule's root is "Group 1", the second group
+// inside it "Group 1.2". It is the group's legend, and each control the group owns is named after
+// it. `onRemove` is set only on nested groups: the root cannot be removed, and only nested groups
+// are indented.
+type Props = {
+  form: AnyForm
+  name: string
+  label: string
+  onRemove?: () => void
+}
 
-export function RuleGroup({ form, name, onRemove }: Props) {
+export function RuleGroup({ form, name, label, onRemove }: Props) {
   return (
-    <fieldset className="space-y-2 rounded-lg border border-border p-3">
-      <legend className="px-1 text-sm font-medium">Group</legend>
+    <fieldset
+      className={cn(
+        'space-y-2 rounded-lg border border-border p-3',
+        onRemove && 'ml-4',
+      )}
+    >
+      <legend className="px-1 text-sm font-medium">{label}</legend>
       <form.Field name={`${name}.combinator`}>
         {(field) => (
           <select
-            aria-label="Combinator"
+            aria-label={`${label} combinator`}
             className="h-8 rounded-md border border-input bg-background px-2 text-sm"
             value={field.state.value}
             onChange={(e) => field.handleChange(e.target.value)}
@@ -40,23 +55,31 @@ export function RuleGroup({ form, name, onRemove }: Props) {
           const error = field.state.meta.errors[0]?.message
           return (
             <div className="space-y-2">
-              {members.map((member, i) =>
-                member.kind === 'group' ? (
+              {members.map((member, i) => {
+                if (member.kind === 'condition') {
+                  return (
+                    <ConditionRow
+                      key={member.id}
+                      form={form}
+                      name={`${name}.members[${i}]`}
+                      onRemove={() => field.removeValue(i)}
+                    />
+                  )
+                }
+                // Its number counts only the groups up to and including it, not the conditions.
+                const number = members
+                  .slice(0, i + 1)
+                  .filter((m) => m.kind === 'group').length
+                return (
                   <RuleGroup
                     key={member.id}
                     form={form}
                     name={`${name}.members[${i}]`}
+                    label={`${label}.${number}`}
                     onRemove={() => field.removeValue(i)}
                   />
-                ) : (
-                  <ConditionRow
-                    key={member.id}
-                    form={form}
-                    name={`${name}.members[${i}]`}
-                    onRemove={() => field.removeValue(i)}
-                  />
-                ),
-              )}
+                )
+              })}
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {error}
@@ -67,6 +90,7 @@ export function RuleGroup({ form, name, onRemove }: Props) {
                   type="button"
                   variant="outline"
                   size="sm"
+                  aria-label={`Add condition to ${label}`}
                   onClick={() => field.pushValue(newCondition())}
                 >
                   Add condition
@@ -75,6 +99,7 @@ export function RuleGroup({ form, name, onRemove }: Props) {
                   type="button"
                   variant="outline"
                   size="sm"
+                  aria-label={`Add group to ${label}`}
                   onClick={() => field.pushValue(newGroup())}
                 >
                   Add group
@@ -84,6 +109,7 @@ export function RuleGroup({ form, name, onRemove }: Props) {
                     type="button"
                     variant="ghost"
                     size="sm"
+                    aria-label={`Remove ${label}`}
                     onClick={onRemove}
                   >
                     Remove group

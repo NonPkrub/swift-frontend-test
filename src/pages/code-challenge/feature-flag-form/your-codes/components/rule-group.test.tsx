@@ -22,7 +22,7 @@ let form: ReturnType<typeof useGroupForm>
 
 function Harness({ group }: { group: Group }) {
   form = useGroupForm(group)
-  return <RuleGroup form={form} name="group" />
+  return <RuleGroup form={form} name="group" label="Group 1" />
 }
 
 test('a group three levels deep renders, adds/removes members, and reports an empty group at its path', () => {
@@ -41,16 +41,14 @@ test('a group three levels deep renders, adds/removes members, and reports an em
     attributes().map((input) => (input as HTMLInputElement).value),
   ).toEqual(['group'])
 
-  fireEvent.click(
-    within(deepest).getByRole('button', { name: 'Add condition' }),
-  )
+  const click = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }))
+  click('Add condition to Group 1.1.1')
   expect(attributes()).toHaveLength(2)
 
-  fireEvent.click(within(deepest).getByRole('button', { name: 'Add group' }))
+  click('Add group to Group 1.1.1')
   expect(groups()).toHaveLength(4)
-  fireEvent.click(
-    within(groups()[3]).getByRole('button', { name: 'Remove group' }),
-  )
+  click('Remove Group 1.1.1.1')
   expect(groups()).toHaveLength(3)
 
   const removeButtons = within(deepest).getAllByRole('button', {

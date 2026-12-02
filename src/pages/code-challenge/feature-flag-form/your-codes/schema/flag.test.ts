@@ -150,6 +150,26 @@ test("a rule's root group cannot be empty", () => {
   ])
 })
 
+test('a group at any depth cannot be empty, and each error lands at its nested path', () => {
+  // group == 'beta' and (role == 'admin' or (email ew <blank> and (<empty>)))
+  const deepest = newGroup([])
+  const third = newGroup([newCondition('email', 'ew', ''), deepest])
+  const tree = newGroup([
+    newCondition('group', '==', 'beta'),
+    newGroup([newCondition('role', '==', 'admin'), third]),
+  ])
+  const thirdPath = ['rules', 0, 'group', 'members', 1, 'members', 1]
+  expect(errorPaths(withRule({ group: tree }))).toEqual([
+    [...thirdPath, 'members', 0, 'value'],
+    [...thirdPath, 'members', 1, 'members'],
+  ])
+
+  // The same tree filled in is valid.
+  third.members[0] = newCondition('email', 'ew', '@acme.com')
+  deepest.members.push(newCondition('targetingKey', 'pr'))
+  expect(errorPaths(withRule({ group: tree }))).toBeUndefined()
+})
+
 test('the default rule must name an existing variation', () => {
   expect(errorPaths({ ...sampleFlag(), defaultVariation: 'missing' })).toEqual([
     ['defaultVariation'],
