@@ -64,6 +64,7 @@ The log for this half. It ships with the frontend repo. Read it at the start of 
 
 ## Log
 
+- 12-02: dark-mode Playwright spec (`e2e/dark-mode.e2e.ts`): toggle Auto -> Light -> Dark and "Auto" on a dark OS both give a dark page (luminance < 0.2) and Monaco `vs-dark`; no sideways scroll at 390px in dark. Proven to fail when Monaco is forced to the light theme. 6 e2e total.
 - 12-02 e2e check (fresh clone of `split/frontend`, README "How to run" step by step, 11 exploratory Playwright scenarios in a scratch spec). Every README step ran; `pnpm format` failed on 63 files in the Windows clone (CRLF: the root `.gitattributes` is not in the split) and on `PROGRESS.md` everywhere (no blank line after `## Log`). Fixed both: `frontend/.gitattributes`, the blank line. Two validation bugs found and fixed test-first: an `in` list of only commas (`, ,`) passed and printed `role in []` (now "Enter at least one value"; `listItems` in `schema/operators.ts` is the one list parser for the schema and the query); a duplicate variation name marked only the later copy, so typing a duplicate into the earlier one showed no message there (now every copy). README: Node 25 has no Corepack, the ignored build-scripts warning. Gate: tsc, lint, format, 49 unit, 4 e2e, build.
 - 12-02: Swift's brief `feature-flag-form/README.md` restored to its original bytes (the style commit had re-padded a table) and added to `.prettierignore`; full gate re-run green (format, tsc, lint, 48 unit, 4 e2e, build).
 

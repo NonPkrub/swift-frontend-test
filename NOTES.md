@@ -83,7 +83,7 @@ The brief asks for "Group & Role management" and does not define either word. I 
 ## Testing
 
 - 49 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names.
-- 4 Playwright tests in `e2e/` load the real page in Chromium. They check the first-load output, the keyboard walk-through, and the layout at 390px and 1280px.
+- 6 Playwright tests in `e2e/` load the real page in Chromium. They check the first-load output, the keyboard walk-through, the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
 
