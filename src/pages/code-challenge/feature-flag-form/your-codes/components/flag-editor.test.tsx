@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { FlagEditor } from './flag-editor'
 
@@ -83,13 +84,14 @@ test('rules can be added, moved and removed, and the preview follows their order
   expect(
     within(second).getByLabelText<HTMLInputElement>('Rule 2 name').value,
   ).toBe('Rule 2')
-  fireEvent.change(within(second).getByLabelText('Attribute'), {
-    target: { value: 'role' },
-  })
-  fireEvent.change(within(second).getByLabelText('Value'), {
+  fireEvent.change(
+    within(second).getByLabelText('Group 1 condition 1 attribute'),
+    { target: { value: 'role' } },
+  )
+  fireEvent.change(within(second).getByLabelText('Group 1 condition 1 value'), {
     target: { value: 'admin' },
   })
-  fireEvent.change(within(second).getByLabelText(/^Serve/), {
+  fireEvent.change(within(second).getByLabelText('Rule 2 Serve'), {
     target: { value: 'off' },
   })
   expect(targeting()).toStrictEqual([
@@ -110,6 +112,8 @@ test('rules can be added, moved and removed, and the preview follows their order
     "role == 'admin'",
     "group == 'beta'",
   ])
+  // Focus follows the moved rule. It reached the top, where "up" is disabled, so "down" has it.
+  expect(document.activeElement).toBe(down(1))
 
   fireEvent.click(screen.getByRole('button', { name: 'Remove rule 1' }))
   expect(targeting().map((rule) => rule.query)).toEqual(["group == 'beta'"])
@@ -133,19 +137,16 @@ test('a nested group with conditions shows in the preview, and removing it resto
 
   click('Add group to Group 1')
   type(screen.getByLabelText('Group 1.1 combinator'), 'or')
-  type(within(group('Group 1.1')).getByLabelText('Attribute'), 'role')
-  type(within(group('Group 1.1')).getByLabelText('Value'), 'admin')
+  type(screen.getByLabelText('Group 1.1 condition 1 attribute'), 'role')
+  type(screen.getByLabelText('Group 1.1 condition 1 value'), 'admin')
 
   click('Add group to Group 1.1')
   click('Add condition to Group 1.1.1')
-  const deepest = within(group('Group 1.1.1'))
-  const [first, second] = deepest.getAllByLabelText('Attribute')
-  const [firstValue, secondValue] = deepest.getAllByLabelText('Value')
-  type(first, 'group')
-  type(firstValue, 'beta')
-  type(second, 'email')
-  type(deepest.getAllByLabelText('Operator')[1], 'ew')
-  type(secondValue, '@acme.com')
+  type(screen.getByLabelText('Group 1.1.1 condition 1 attribute'), 'group')
+  type(screen.getByLabelText('Group 1.1.1 condition 1 value'), 'beta')
+  type(screen.getByLabelText('Group 1.1.1 condition 2 attribute'), 'email')
+  type(screen.getByLabelText('Group 1.1.1 condition 2 operator'), 'ew')
+  type(screen.getByLabelText('Group 1.1.1 condition 2 value'), '@acme.com')
   expect(targeting()[0].query).toBe(
     "group == 'beta' and (role == 'admin' or (group == 'beta' and email ew '@acme.com'))",
   )
@@ -159,14 +160,15 @@ test('removing a nested group renumbers the groups after it and keeps their cond
   render(<FlagEditor />)
   click('Add group to Group 1')
   click('Add group to Group 1')
-  type(within(group('Group 1.2')).getByLabelText('Attribute'), 'role')
-  type(within(group('Group 1.2')).getByLabelText('Value'), 'admin')
+  type(screen.getByLabelText('Group 1.2 condition 1 attribute'), 'role')
+  type(screen.getByLabelText('Group 1.2 condition 1 value'), 'admin')
 
   click('Remove Group 1.1')
   expect(screen.queryByRole('group', { name: 'Group 1.2' })).toBeNull()
   expect(
-    within(group('Group 1.1')).getByLabelText<HTMLInputElement>('Attribute')
-      .value,
+    within(group('Group 1.1')).getByLabelText<HTMLInputElement>(
+      'Group 1.1 condition 1 attribute',
+    ).value,
   ).toBe('role')
   expect(targeting()[0].query).toBe("group == 'beta' and (role == 'admin')")
 })
@@ -174,15 +176,91 @@ test('removing a nested group renumbers the groups after it and keeps their cond
 test("a condition's value input follows its operator: a list for in, none for pr", () => {
   render(<FlagEditor />)
   const rule = screen.getByRole('group', { name: 'Rule 1' })
-  const operator = within(rule).getByLabelText('Operator')
+  const operator = within(rule).getByLabelText('Group 1 condition 1 operator')
 
   fireEvent.change(operator, { target: { value: 'in' } })
-  fireEvent.change(within(rule).getByLabelText('Values, comma-separated'), {
-    target: { value: 'beta, alpha' },
-  })
+  fireEvent.change(
+    within(rule).getByLabelText('Group 1 condition 1 values, comma-separated'),
+    { target: { value: 'beta, alpha' } },
+  )
   expect(targeting()[0].query).toBe("group in ['beta', 'alpha']")
 
   fireEvent.change(operator, { target: { value: 'pr' } })
-  expect(within(rule).queryByLabelText(/^Value/)).toBeNull()
+  expect(within(rule).queryByLabelText(/value/i)).toBeNull()
   expect(targeting()[0].query).toBe('group pr')
+})
+
+// Errors: the count beside the preview covers every problem in the output; a field shows its own
+// error once touched, and submitting ("Show problems") touches them all.
+const status = () => screen.getByRole('status').textContent
+const invalidControls = () =>
+  Array.from(document.querySelectorAll('[aria-invalid="true"]'))
+const errorOf = (control: Element) =>
+  document.getElementById(control.getAttribute('aria-describedby') ?? '')
+    ?.textContent
+
+test('a pristine form shows no errors and counts no problems', () => {
+  render(<FlagEditor />)
+  expect(status()).toBe('No problems')
+  expect(invalidControls()).toHaveLength(0)
+  expect(screen.queryByRole('button', { name: 'Show problems' })).toBeNull()
+})
+
+test('a touched field shows its error, linked to it, and the count follows while the preview keeps its output', () => {
+  render(<FlagEditor />)
+  const key = screen.getByLabelText('Flag key')
+
+  type(key, 'My Flag')
+  expect(key.getAttribute('aria-invalid')).toBe('true')
+  expect(errorOf(key)).toBe(
+    'Enter a key using lowercase letters, digits and hyphens',
+  )
+  expect(status()).toBe('1 problem')
+  expect(JSON.parse(preview()).flags).toHaveProperty('My Flag')
+
+  type(key, 'my-flag')
+  expect(key.hasAttribute('aria-invalid')).toBe(false)
+  expect(status()).toBe('No problems')
+})
+
+test('untouched problems are counted but hidden until submit, which shows each one and focuses the first', () => {
+  render(<FlagEditor />)
+  click('Add condition to Group 1')
+  expect(status()).toBe('2 problems')
+  expect(invalidControls()).toHaveLength(0)
+
+  click('Show problems')
+  const attribute = screen.getByLabelText('Group 1 condition 2 attribute')
+  const value = screen.getByLabelText('Group 1 condition 2 value')
+  expect(invalidControls()).toEqual([attribute, value])
+  expect(errorOf(attribute)).toBe('Enter an attribute')
+  expect(errorOf(value)).toBe('Enter a value')
+  expect(document.activeElement).toBe(attribute)
+
+  click('Remove Group 1 condition 2')
+  expect(status()).toBe('No problems')
+})
+
+// TanStack clears a field's errors when its component unmounts, and React remounts fields when a
+// row slides into a removed row's index, and (StrictMode, dev) right after every mount. The count
+// and the messages must still describe the form as it is.
+test('errors survive fields remounting: a new nested group, and a row taking a removed row index', () => {
+  render(
+    <StrictMode>
+      <FlagEditor />
+    </StrictMode>,
+  )
+  click('Add group to Group 1')
+  expect(status()).toBe('2 problems')
+  click('Show problems')
+  expect(
+    errorOf(screen.getByLabelText('Group 1.1 condition 1 attribute')),
+  ).toBe('Enter an attribute')
+
+  click('Add condition to Group 1')
+  expect(status()).toBe('4 problems')
+  click('Remove Group 1 condition 1')
+  expect(status()).toBe('4 problems')
+  click('Show problems')
+  expect(invalidControls()).toHaveLength(4)
 })

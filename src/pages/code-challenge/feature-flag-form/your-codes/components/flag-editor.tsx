@@ -1,47 +1,101 @@
 import { Editor } from '@monaco-editor/react'
 import { useStore } from '@tanstack/react-form'
+import { useId, useRef, useSyncExternalStore } from 'react'
+import type { FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
+import { cn } from '#/lib/utils'
 import { newVariation } from '../logic/factories'
 import { toOutput } from '../logic/to-output'
 import { flagTypes, valueFitsType } from '../schema/flag'
 import type { Flag, FlagType } from '../schema/flag'
-import { FieldError } from './field-error'
+import { focusRing, selectClass, tap } from './classes'
+import { fieldError, formIssues } from './field-error'
 import { RuleList } from './rule-list'
 import { useFlagForm } from './use-flag-form'
 import { VariationSelect } from './variation-select'
 
-const selectClass =
-  'block h-8 w-full rounded-lg border border-input bg-background px-2 text-sm'
-const sectionClass = 'space-y-3 rounded-xl border border-border p-4'
+const sectionClass =
+  'min-w-0 space-y-3 rounded-xl border border-border p-3 sm:p-4'
+const labelText = 'text-sm font-medium'
+
+// Monaco paints its own colors, so it follows the page theme: the starter's theme toggle puts a
+// `dark` class on <html>. The server renders no editor, so it reports light.
+function useDarkPage() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const observer = new MutationObserver(onChange)
+      observer.observe(document.documentElement, { attributeFilter: ['class'] })
+      return () => observer.disconnect()
+    },
+    () => document.documentElement.classList.contains('dark'),
+    () => false,
+  )
+}
 
 export function FlagEditor() {
   const form = useFlagForm()
+  const formId = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  const dark = useDarkPage()
   // Re-renders this component only when the type changes, to swap the value inputs.
   const type = useStore(form.store, (state) => state.values.type)
+  // A problem is a field with an error, touched or not, so the count describes the output and
+  // equals the number of messages a submit reveals.
+  const problems = useStore(
+    form.store,
+    (state) => Object.keys(formIssues(state)).length,
+  )
+
+  // Submitting touches every field, which shows every error. flushSync renders that before focus
+  // moves to the first invalid control, so a keyboard user lands on a problem.
+  const showProblems = (event: FormEvent) => {
+    event.preventDefault()
+    flushSync(() => {
+      void form.handleSubmit()
+    })
+    formRef.current
+      ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      ?.focus()
+  }
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
-      <div className="space-y-6">
+      <form
+        id={formId}
+        ref={formRef}
+        noValidate
+        onSubmit={showProblems}
+        className={cn('min-w-0 space-y-6', focusRing)}
+      >
         <fieldset className={sectionClass}>
           <legend className="px-1 font-semibold">Flag</legend>
           <form.Field name="key">
-            {(field) => (
-              <label className="block space-y-1">
-                <span className="text-sm font-medium">Flag key</span>
-                <Input
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                <FieldError meta={field.state.meta} />
-              </label>
-            )}
+            {(field) => {
+              const { aria, error } = fieldError(field)
+              return (
+                <div className="space-y-1">
+                  <label className="block space-y-1">
+                    <span className={labelText}>Flag key</span>
+                    <Input
+                      {...aria}
+                      className={tap}
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                  </label>
+                  {error}
+                </div>
+              )
+            }}
           </form.Field>
           <form.Field name="description">
             {(field) => (
               <label className="block space-y-1">
-                <span className="text-sm font-medium">Description</span>
+                <span className={labelText}>Description</span>
                 <Input
+                  className={tap}
                   value={field.state.value}
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
@@ -50,9 +104,12 @@ export function FlagEditor() {
           </form.Field>
           <form.Field name="enabled">
             {(field) => (
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label
+                className={cn('flex w-fit items-center gap-2', labelText, tap)}
+              >
                 <input
                   type="checkbox"
+                  className="size-4 accent-primary"
                   checked={field.state.value}
                   onChange={(e) => field.handleChange(e.target.checked)}
                 />
@@ -67,7 +124,7 @@ export function FlagEditor() {
           <form.Field name="type">
             {(field) => (
               <label className="block space-y-1">
-                <span className="text-sm font-medium">Type</span>
+                <span className={labelText}>Type</span>
                 <select
                   className={selectClass}
                   value={field.state.value}
@@ -97,50 +154,66 @@ export function FlagEditor() {
                 {field.state.value.map((variation, i) => (
                   <div key={variation.id} className="flex items-start gap-2">
                     <form.Field name={`variations[${i}].name`}>
-                      {(sub) => (
-                        <div className="flex-1 space-y-1">
-                          <Input
-                            aria-label={`Variation ${i + 1} name`}
-                            placeholder="Name"
-                            value={sub.state.value}
-                            onChange={(e) => sub.handleChange(e.target.value)}
-                          />
-                          <FieldError meta={sub.state.meta} />
-                        </div>
-                      )}
-                    </form.Field>
-                    <form.Field name={`variations[${i}].value`}>
-                      {(sub) => (
-                        <div className="flex-1 space-y-1">
-                          {type === 'boolean' ? (
-                            <select
-                              aria-label={`Variation ${i + 1} value`}
-                              className={selectClass}
-                              value={sub.state.value}
-                              onChange={(e) => sub.handleChange(e.target.value)}
-                            >
-                              <option value="">Choose a value</option>
-                              <option value="true">true</option>
-                              <option value="false">false</option>
-                            </select>
-                          ) : (
+                      {(sub) => {
+                        const { aria, error } = fieldError(sub)
+                        return (
+                          <div className="min-w-0 flex-1 space-y-1">
                             <Input
-                              aria-label={`Variation ${i + 1} value`}
-                              placeholder="Value"
-                              type={type === 'number' ? 'number' : 'text'}
-                              step="any"
+                              {...aria}
+                              aria-label={`Variation ${i + 1} name`}
+                              className={tap}
+                              placeholder="Name"
                               value={sub.state.value}
                               onChange={(e) => sub.handleChange(e.target.value)}
                             />
-                          )}
-                          <FieldError meta={sub.state.meta} />
-                        </div>
-                      )}
+                            {error}
+                          </div>
+                        )
+                      }}
+                    </form.Field>
+                    <form.Field name={`variations[${i}].value`}>
+                      {(sub) => {
+                        const { aria, error } = fieldError(sub)
+                        return (
+                          <div className="min-w-0 flex-1 space-y-1">
+                            {type === 'boolean' ? (
+                              <select
+                                {...aria}
+                                aria-label={`Variation ${i + 1} value`}
+                                className={selectClass}
+                                value={sub.state.value}
+                                onChange={(e) =>
+                                  sub.handleChange(e.target.value)
+                                }
+                              >
+                                <option value="">Choose a value</option>
+                                <option value="true">true</option>
+                                <option value="false">false</option>
+                              </select>
+                            ) : (
+                              <Input
+                                {...aria}
+                                aria-label={`Variation ${i + 1} value`}
+                                className={tap}
+                                placeholder="Value"
+                                type={type === 'number' ? 'number' : 'text'}
+                                step="any"
+                                value={sub.state.value}
+                                onChange={(e) =>
+                                  sub.handleChange(e.target.value)
+                                }
+                              />
+                            )}
+                            {error}
+                          </div>
+                        )
+                      }}
                     </form.Field>
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
+                      className={tap}
                       aria-label={`Remove variation ${i + 1}`}
                       onClick={() => field.removeValue(i)}
                     >
@@ -148,11 +221,12 @@ export function FlagEditor() {
                     </Button>
                   </div>
                 ))}
-                <FieldError meta={field.state.meta} />
+                {fieldError(field).error}
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
+                  className={tap}
                   onClick={() => field.pushValue(newVariation())}
                 >
                   Add variation
@@ -171,25 +245,64 @@ export function FlagEditor() {
           <legend className="px-1 font-semibold">Default rule</legend>
           <VariationSelect form={form} name="defaultVariation" label="Serve" />
         </fieldset>
-      </div>
+      </form>
 
-      <section className="space-y-2 lg:sticky lg:top-4">
-        <h2 className="font-semibold">JSON preview</h2>
-        <form.Subscribe selector={(state) => state.values}>
-          {(values) => (
-            <Editor
-              height="32rem"
-              language="json"
-              // The form types each group as unknown (use-flag-form.ts); the values are a Flag.
-              value={JSON.stringify(toOutput(values as Flag), null, 2)}
-              options={{
-                readOnly: true,
-                minimap: { enabled: false },
-                scrollBeyondLastLine: false,
-              }}
-            />
+      <section className="min-w-0 space-y-2 lg:sticky lg:top-4">
+        <div
+          className={cn(
+            'flex flex-wrap items-center gap-x-3 gap-y-2',
+            focusRing,
           )}
-        </form.Subscribe>
+        >
+          <h2 className="mr-auto font-semibold">JSON preview</h2>
+          {/* A live region: screen readers announce the count whenever it changes. */}
+          <p
+            role="status"
+            className={cn(
+              'text-sm',
+              problems
+                ? 'font-medium text-destructive'
+                : 'text-muted-foreground',
+            )}
+          >
+            {problems === 0
+              ? 'No problems'
+              : `${problems} problem${problems === 1 ? '' : 's'}`}
+          </p>
+          {problems > 0 && (
+            <Button
+              type="submit"
+              form={formId}
+              variant="outline"
+              size="sm"
+              className={tap}
+            >
+              Show problems
+            </Button>
+          )}
+        </div>
+        {/* Monaco takes focus on a hidden element inside it, so the frame shows keyboard focus. */}
+        <div className="h-96 overflow-hidden rounded-lg border border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground lg:h-[32rem]">
+          <form.Subscribe selector={(state) => state.values}>
+            {(values) => (
+              <Editor
+                height="100%"
+                language="json"
+                theme={dark ? 'vs-dark' : 'light'}
+                loading="Loading the preview..."
+                // The form types each group as unknown (use-flag-form.ts); the values are a Flag.
+                value={JSON.stringify(toOutput(values as Flag), null, 2)}
+                options={{
+                  readOnly: true,
+                  ariaLabel: 'JSON preview',
+                  minimap: { enabled: false },
+                  scrollBeyondLastLine: false,
+                  wordWrap: 'on',
+                }}
+              />
+            )}
+          </form.Subscribe>
+        </div>
       </section>
     </div>
   )

@@ -36,7 +36,8 @@ test('a group three levels deep renders, adds/removes members, and reports an em
   const groups = () => screen.getAllByRole('group')
   expect(groups()).toHaveLength(3)
   const deepest = groups()[2]
-  const attributes = () => within(deepest).getAllByLabelText('Attribute')
+  const attributes = () =>
+    within(deepest).getAllByLabelText(/^Group 1\.1\.1 condition \d attribute$/)
   expect(
     attributes().map((input) => (input as HTMLInputElement).value),
   ).toEqual(['group'])
@@ -52,14 +53,15 @@ test('a group three levels deep renders, adds/removes members, and reports an em
   expect(groups()).toHaveLength(3)
 
   const removeButtons = within(deepest).getAllByRole('button', {
-    name: 'Remove condition',
+    name: /^Remove Group 1\.1\.1 condition/,
   })
   removeButtons.forEach((button) => fireEvent.click(button))
-  expect(within(deepest).queryAllByLabelText('Attribute')).toHaveLength(0)
+  expect(within(deepest).queryAllByLabelText(/attribute$/)).toHaveLength(0)
 
-  const alert = screen.getByRole('alert')
-  expect(alert.textContent).toBe('Add a condition or a group')
-  expect(deepest.contains(alert)).toBe(true)
+  // The error sits inside the empty group and is linked to it, so a screen reader reads it with
+  // the group's name.
+  const error = within(deepest).getByText('Add a condition or a group')
+  expect(deepest.getAttribute('aria-describedby')).toBe(error.id)
   expect(
     form.getFieldMeta('group.members[1].members[1].members')?.errors[0]
       ?.message,
