@@ -102,7 +102,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 49 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names.
+- 52 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
 - 7 Playwright tests in `e2e/` load the real page in Chromium. They check the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
@@ -126,6 +126,15 @@ When the `name` of a `form.Field` changes, TanStack (react-form 1.28.6, `useFiel
 ### Quotes inside values are not escaped
 
 A value that contains `'` is printed as typed, so `name == 'O'Brien'` is not a valid query. The escape syntax belongs to the rule engine, and the brief does not name one. A `Known limit:` comment marks the spot in `logic/query.ts`.
+
+### Review findings kept on purpose
+
+- **Role is a condition attribute, not a role list.** A condition tests any attribute of the user, as a GoFeatureFlag targeting query does, and `role` is one of the suggested names. "Group and Role" above gives the reasons.
+- **Rule names are not in the output.** `expected.json` has no rule name, and the output must match it exactly ([ADR 0002](docs/adr/0002-match-expected-json-over-real-gofeatureflag.md)).
+- **A value that looks like a number is written bare.** So `targetingKey == 10110` cannot be forced to the string `'10110'`. This is a known limit. A fix would be a per-condition choice between text and number.
+- **Positional arguments** in `newCondition(attribute, operator, value)` and `fieldError(field, showUntouched)`. Each takes two or three arguments whose order is easy to read at the call site, and every caller is in this folder, so an options object would add more than it saves.
+- **No `never` check** in `typedValue` (`logic/to-output.ts`) and `conditionQuery` (`logic/query.ts`). Each branches on three cases, and the last one is the fallback, so TypeScript would not flag a fourth case. Both are small and local, and the unit tests cover every case.
+- **The 12 `any` in `AnyForm`.** They come from TS2589 and are explained in "Casts and `any`".
 
 ### The JSON preview needs internet access
 
