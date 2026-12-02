@@ -1,6 +1,6 @@
 import { Editor } from '@monaco-editor/react'
 import { useStore } from '@tanstack/react-form'
-import { useId, useRef, useSyncExternalStore } from 'react'
+import { useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '#/components/ui/button'
@@ -8,12 +8,13 @@ import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
 import { newVariation } from '../logic/factories'
 import { toOutput } from '../logic/to-output'
-import { flagTypes, valueFitsType } from '../schema/flag'
-import type { Flag, FlagType } from '../schema/flag'
+import { flagSchema, flagTypes, valueFitsType } from '../schema/flag'
+import type { FlagType } from '../schema/flag'
 import { focusRing, selectClass, tap } from './classes'
 import { fieldError, formIssues } from './field-error'
 import { RuleList } from './rule-list'
 import { useFlagForm } from './use-flag-form'
+import type { FlagForm } from './use-flag-form'
 import { VariationSelect } from './variation-select'
 
 const sectionClass =
@@ -34,11 +35,42 @@ function useDarkPage() {
   )
 }
 
+// Swift's brief: Zod checks the data at every level before it becomes output. So the preview
+// shows a flag only once the whole schema passes, and while the form is invalid it keeps the last
+// valid one.
+function JsonPreview({ form }: { form: FlagForm }) {
+  const dark = useDarkPage()
+  const values = useStore(form.store, (state) => state.values)
+  const parsed = flagSchema.safeParse(values)
+  const output = parsed.success
+    ? JSON.stringify(toOutput(parsed.data), null, 2)
+    : undefined
+  // React's pattern for remembering a value from an earlier render: set state while rendering,
+  // only when it differs, so it settles. This holds output text, never form data.
+  const [lastValid, setLastValid] = useState(output)
+  if (output !== undefined && output !== lastValid) setLastValid(output)
+  return (
+    <Editor
+      height="100%"
+      language="json"
+      theme={dark ? 'vs-dark' : 'light'}
+      loading="Loading the preview..."
+      value={output ?? lastValid}
+      options={{
+        readOnly: true,
+        ariaLabel: 'JSON preview',
+        minimap: { enabled: false },
+        scrollBeyondLastLine: false,
+        wordWrap: 'on',
+      }}
+    />
+  )
+}
+
 export function FlagEditor() {
   const form = useFlagForm()
   const formId = useId()
   const formRef = useRef<HTMLFormElement>(null)
-  const dark = useDarkPage()
   // Re-renders this component only when the type changes, to swap the value inputs.
   const type = useStore(form.store, (state) => state.values.type)
   // A problem is a field with an error, touched or not, so the count describes the output and
@@ -267,7 +299,7 @@ export function FlagEditor() {
           >
             {problems === 0
               ? 'No problems'
-              : `${problems} problem${problems === 1 ? '' : 's'}`}
+              : `${problems} problem${problems === 1 ? '' : 's'}: preview shows the last valid flag`}
           </p>
           {problems > 0 && (
             <Button
@@ -283,25 +315,7 @@ export function FlagEditor() {
         </div>
         {/* Monaco takes focus on a hidden element inside it, so the frame shows keyboard focus. */}
         <div className="h-96 overflow-hidden rounded-lg border border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-foreground lg:h-[32rem]">
-          <form.Subscribe selector={(state) => state.values}>
-            {(values) => (
-              <Editor
-                height="100%"
-                language="json"
-                theme={dark ? 'vs-dark' : 'light'}
-                loading="Loading the preview..."
-                // The form types each group as unknown (use-flag-form.ts); the values are a Flag.
-                value={JSON.stringify(toOutput(values as Flag), null, 2)}
-                options={{
-                  readOnly: true,
-                  ariaLabel: 'JSON preview',
-                  minimap: { enabled: false },
-                  scrollBeyondLastLine: false,
-                  wordWrap: 'on',
-                }}
-              />
-            )}
-          </form.Subscribe>
+          <JsonPreview form={form} />
         </div>
       </section>
     </div>

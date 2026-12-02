@@ -30,13 +30,13 @@ Members are a `z.discriminatedUnion('kind', [conditionSchema, groupSchema])`. An
 
 I did not use TanStack Form's `withForm` or `withFieldGroup` helpers. TanStack types every field name with `DeepKeys<values>`, which has no depth limit. A typed form whose values contain the recursive `Group` fails with TS2589, "type instantiation is excessively deep", on every `form.Field`, even on `name="key"`. `withFieldGroup` has a second problem. A member is `Condition | Group`, so it is never a key typed as a Group.
 
-So the form's value type, `FlagValues` in `components/use-flag-form.ts`, holds each rule's group tree as `unknown`. The full Zod schema still validates the whole tree on every change, so the runtime check is complete. Only the static typing stops at the tree. The preview has the one cast back, `values as Flag`. `RuleGroup` takes the form as `AnyForm`, a type with only `Field`, so a typed parent form can pass itself in.
+So the form's value type, `FlagValues` in `components/use-flag-form.ts`, holds each rule's group tree as `unknown`. The full Zod schema still validates the whole tree on every change, so the runtime check is complete. Only the static typing stops at the tree. The preview gets its `Flag` type back from `flagSchema.safeParse(values)`, with no cast. `RuleGroup` takes the form as `AnyForm`, a type with only `Field`, so a typed parent form can pass itself in.
 
 The form's validator is `{ '~standard': flagSchema['~standard'] }`, the Standard Schema interface of the Zod schema, typed against `FlagValues`. That interface is all TanStack calls. I did not pass the Zod object itself for two reasons. TanStack's dev tools run `JSON.stringify` on the form options, and the recursive schema is circular, so the dev server crashed. The Zod type there also brought TS2589 back on every rule field's error type.
 
 ## Output format and the GoFeatureFlag differences
 
-The preview prints `toOutput(values)` through `JSON.stringify(..., null, 2)` in a read-only Monaco editor. `form.Subscribe` updates it on every change. On first load it equals the brief's `expected.json`, which is in `assignment.tsx`.
+The preview runs `flagSchema.safeParse(values)` on every change. When the whole schema passes, it prints `toOutput` of the parsed flag through `JSON.stringify(..., null, 2)` in a read-only Monaco editor. On first load it equals the brief's `expected.json`, which is in `assignment.tsx`. While the form is invalid, the preview keeps the last valid output (see "When errors show").
 
 The output follows `expected.json`, not real GoFeatureFlag, in two places. The rubric grades "output matches the requirements", and `expected.json` is the requirement. The decision is recorded in [ADR 0002](docs/adr/0002-match-expected-json-over-real-gofeatureflag.md).
 
@@ -68,7 +68,8 @@ The brief asks for "Group & Role management" and does not define either word. I 
 - **Show problems** submits the form. Submitting touches every field, so every message shows, and focus moves to the first invalid control.
 - Two kinds of error show on an untouched field, because they come from editing a different field. One is a rule or default that points at a renamed or removed variation. The other is a group left empty after its last member was removed.
 - A duplicate variation name puts its error on every copy, so the message shows under the name just typed, whichever copy it is.
-- The problem count beside the preview counts every field that has an issue, touched or not. It describes the output, so the preview keeps showing JSON while the count says the JSON is invalid. The count equals the number of messages that **Show problems** reveals.
+- The problem count beside the preview counts every field that has an issue, touched or not. The count equals the number of messages that **Show problems** reveals.
+- The preview shows only output that passed the Zod schema. Swift's brief asks for Zod validation "at every level before it becomes output", so an invalid form never prints JSON such as `"flags": { "": ... }` or `"query": " == ''"`. While there is a problem, the preview keeps the last valid flag and the status beside it says so: "2 problems: preview shows the last valid flag". My first plan kept showing the invalid output with a count next to it. The brief's rule wins over that plan.
 
 ## Accessibility
 

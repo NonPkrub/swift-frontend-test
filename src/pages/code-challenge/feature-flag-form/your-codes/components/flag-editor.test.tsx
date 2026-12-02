@@ -50,6 +50,7 @@ test("the preview shows the brief's expected.json on first render", () => {
 
 test('renaming or removing the default variation shows the error under the default rule', () => {
   render(<FlagEditor />)
+  const before = preview()
   const defaultRule = screen.getByRole('group', { name: 'Default rule' })
   const offName = screen.getByLabelText('Variation 2 name')
 
@@ -57,7 +58,7 @@ test('renaming or removing the default variation shows the error under the defau
   expect(
     within(defaultRule).getByText('Choose one of the variations'),
   ).toBeTruthy()
-  expect(preview()).toContain('"of": false')
+  expect(preview()).toBe(before)
 
   fireEvent.change(offName, { target: { value: 'off' } })
   expect(
@@ -218,7 +219,10 @@ test('a pristine form shows no errors and counts no problems', () => {
   expect(screen.queryByRole('button', { name: 'Show problems' })).toBeNull()
 })
 
-test('a touched field shows its error, linked to it, and the count follows while the preview keeps its output', () => {
+const paused = (problems: string) =>
+  `${problems}: preview shows the last valid flag`
+
+test('a touched field shows its error, linked to it, and the count follows', () => {
   render(<FlagEditor />)
   const key = screen.getByLabelText('Flag key')
 
@@ -227,18 +231,41 @@ test('a touched field shows its error, linked to it, and the count follows while
   expect(errorOf(key)).toBe(
     'Enter a key using lowercase letters, digits and hyphens',
   )
-  expect(status()).toBe('1 problem')
-  expect(JSON.parse(preview()).flags).toHaveProperty('My Flag')
+  expect(status()).toBe(paused('1 problem'))
 
   type(key, 'my-flag')
   expect(key.hasAttribute('aria-invalid')).toBe(false)
   expect(status()).toBe('No problems')
 })
 
+// Swift's brief: Zod checks the data at every level before it becomes output. So the preview
+// shows only a flag that passed the schema, and while the form is invalid it holds the last one.
+test('while the form is invalid the preview holds the last valid flag and says so; a fix updates it', () => {
+  render(<FlagEditor />)
+  const key = screen.getByLabelText('Flag key')
+
+  type(key, 'my-flag')
+  const lastValid = preview()
+  expect(JSON.parse(lastValid).flags).toHaveProperty('my-flag')
+
+  type(key, 'My Flag')
+  expect(preview()).toBe(lastValid)
+  expect(status()).toBe(paused('1 problem'))
+
+  click('Add condition to Group 1')
+  expect(preview()).toBe(lastValid)
+  expect(status()).toBe(paused('3 problems'))
+
+  click('Remove Group 1 condition 2')
+  type(key, 'other-flag')
+  expect(status()).toBe('No problems')
+  expect(Object.keys(JSON.parse(preview()).flags)).toEqual(['other-flag'])
+})
+
 test('untouched problems are counted but hidden until submit, which shows each one and focuses the first', () => {
   render(<FlagEditor />)
   click('Add condition to Group 1')
-  expect(status()).toBe('2 problems')
+  expect(status()).toBe(paused('2 problems'))
   expect(invalidControls()).toHaveLength(0)
 
   click('Show problems')
@@ -263,16 +290,16 @@ test('errors survive fields remounting: a new nested group, and a row taking a r
     </StrictMode>,
   )
   click('Add group to Group 1')
-  expect(status()).toBe('2 problems')
+  expect(status()).toBe(paused('2 problems'))
   click('Show problems')
   expect(
     errorOf(screen.getByLabelText('Group 1.1 condition 1 attribute')),
   ).toBe('Enter an attribute')
 
   click('Add condition to Group 1')
-  expect(status()).toBe('4 problems')
+  expect(status()).toBe(paused('4 problems'))
   click('Remove Group 1 condition 1')
-  expect(status()).toBe('4 problems')
+  expect(status()).toBe(paused('4 problems'))
   click('Show problems')
   expect(invalidControls()).toHaveLength(4)
 })

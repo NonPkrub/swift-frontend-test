@@ -34,7 +34,9 @@ for (const { name, width, height } of sizes) {
       // Show the phone layout with a nested group and its errors revealed.
       await page.getByRole('button', { name: 'Add group to Group 1' }).click()
       await page.getByRole('button', { name: 'Show problems' }).click()
-      await expect(page.getByRole('status')).toHaveText('2 problems')
+      await expect(page.getByRole('status')).toHaveText(
+        '2 problems: preview shows the last valid flag',
+      )
     }
 
     // A viewport as tall as the page, so the capture needs no scrolling: scrolling would shift
