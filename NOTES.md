@@ -60,7 +60,7 @@ Other output rules:
 - `in` takes a comma-separated list and prints it as `role in ['admin', 'owner']`.
 - `pr` (is present) takes no value and prints as `email pr`.
 - Only nested groups get parentheses, so a rule with one condition prints exactly `group == 'beta'`.
-- The flag key takes lowercase letters, digits, `-`, `_`, `.` and `/`, so teams can namespace flags (`checkout/new-flow`, `team.a/beta_2`). Uppercase, spaces and other symbols are rejected, which keeps a key safe as a JSON key, a YAML key and a URL path. Swift's brief does not set a key format; `expected.json` only shows `my-new-feature`.
+- The flag key takes any characters, such as `My Flag` or `checkout/new-flow`. It is required and must not be blank or only spaces ("Enter a flag key"). This matches GoFeatureFlag, which accepts any flag name, and a JSON key can be any string. Swift's brief does not set a key format; `expected.json` only shows `my-new-feature`.
 - An optional key appears only when it carries something. `targeting` appears when there is a rule, `metadata.description` when there is a description, and `disable: true` when the flag is turned off.
 - Rule names show in the form only, because `expected.json` has no rule name.
 
@@ -118,7 +118,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 57 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
+- 56 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
 - 9 Playwright tests in `e2e/` load the real page in Chromium. They check that the page shows only the editor under a slim header with the theme toggle, the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.

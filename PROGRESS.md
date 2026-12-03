@@ -5,7 +5,7 @@ How this half was built, in order. Decisions with their reasons are in `NOTES.md
 ## Status
 
 - The Feature Flag Editor is complete, including the optional drag-and-drop for rules.
-- 57 unit tests (Vitest) and 9 browser tests (Playwright): only the editor under a slim header, no sidebar, first-load output, keyboard-only use, phone and desktop layout, dark mode, drag-and-drop. Type check, lint, format and the production build pass.
+- 56 unit tests (Vitest) and 9 browser tests (Playwright): only the editor under a slim header, no sidebar, first-load output, keyboard-only use, phone and desktop layout, dark mode, drag-and-drop. Type check, lint, format and the production build pass.
 - The README run steps were checked in a fresh clone on Windows.
 - Run commands as `pnpm <script>`, or `corepack pnpm@10.20.0 <script>` where plain `pnpm` is missing (see Workarounds).
 
@@ -65,6 +65,7 @@ How this half was built, in order. Decisions with their reasons are in `NOTES.md
 
 ## Log
 
+- 12-03: operator's call, the flag key accepts any characters, like GoFeatureFlag (a user typed `My Flag`, which GoFeatureFlag allows and we blocked). The rule is now only "required, not blank or only spaces" ("Enter a flag key"), replacing `/^[a-z0-9._/-]+$/`; the typed key is output as is. Test first: "the key is required and not blank; any other characters pass" failed on `My Flag`, then passed. The component tests that used `My Flag` as their invalid key now clear the key instead. Gate: format, tsc, lint, 56 unit, 9 e2e, build.
 - 12-03: closer to GoFeatureFlag, 1 of 5: a Track events checkbox (on by default) and a Version field beside Enabled. `toOutput` appends `trackEvents: false` only while it is off and a trimmed `version` only when not blank, after `disable`, so the sample output is unchanged. Test first: 3 tests failed (the parse stripped both keys, the output lacked them, no "Track events" checkbox), then passed. Mutations: an untrimmed version and a dead checkbox each turned one test red. Gate: format, tsc, lint, 57 unit, 9 e2e, build.
 - 12-03: no sidebar. `layout.tsx` keeps a slim header with only the theme toggle; `app-sidebar.tsx` deleted (no other user). Test first: "no sidebar: a slim header holds only the theme toggle" failed (2 Toggle Sidebar controls), then passed. The dark-mode tests then failed loudly: the page background had come only from the sidebar's wrapper, so `body` now gets `bg-background text-foreground` in `styles.css`. Checked in a dark full-page screenshot.
 - 12-03: the route shows only the Feature Flag Editor; `index.tsx` renders it directly instead of Swift's assignment page (kept in the repo, unrendered). Test first: "the page shows only the editor, not the brief" failed (the "Coding Challenge" heading was there), then passed.

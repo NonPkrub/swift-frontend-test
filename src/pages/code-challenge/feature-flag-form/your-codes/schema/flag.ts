@@ -39,12 +39,8 @@ const ruleSchema = z.object({
 
 export const flagSchema = z
   .object({
-    key: z
-      .string()
-      .regex(
-        /^[a-z0-9._/-]+$/,
-        'Enter a key using lowercase letters, digits, hyphens, underscores, dots or slashes',
-      ),
+    // Any characters, as in GoFeatureFlag: a JSON key can be any string.
+    key: z.string().refine((key) => key.trim() !== '', 'Enter a flag key'),
     description: z.string(),
     enabled: z.boolean(),
     trackEvents: z.boolean(),

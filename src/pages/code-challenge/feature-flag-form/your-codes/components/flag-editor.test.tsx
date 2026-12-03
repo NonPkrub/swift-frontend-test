@@ -274,11 +274,9 @@ test('a touched field shows its error, linked to it, and the count follows', () 
   render(<FlagEditor />)
   const key = screen.getByLabelText('Flag key')
 
-  type(key, 'My Flag')
+  type(key, '')
   expect(key.getAttribute('aria-invalid')).toBe('true')
-  expect(errorOf(key)).toBe(
-    'Enter a key using lowercase letters, digits, hyphens, underscores, dots or slashes',
-  )
+  expect(errorOf(key)).toBe('Enter a flag key')
   expect(status()).toBe(paused('1 problem'))
 
   type(key, 'my-flag')
@@ -294,7 +292,7 @@ test('while the form is invalid the preview holds the last valid flag and says s
   const lastValid = preview()
   expect(JSON.parse(lastValid).flags).toHaveProperty('my-flag')
 
-  type(key, 'My Flag')
+  type(key, '')
   expect(preview()).toBe(lastValid)
   expect(status()).toBe(paused('1 problem'))
 
