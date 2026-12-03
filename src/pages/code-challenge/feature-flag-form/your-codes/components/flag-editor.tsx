@@ -164,7 +164,7 @@ export function FlagEditor() {
             </form.Field>
             <form.Field name="version">
               {(field) => (
-                <label className="block space-y-1">
+                <label className="flex items-center gap-2">
                   <span className={labelText}>Version</span>
                   <Input
                     className={cn(tap, 'w-32')}
