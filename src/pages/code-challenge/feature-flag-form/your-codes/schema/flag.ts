@@ -5,17 +5,40 @@ import { groupSchema } from './group'
 // the other copy, so the copy you did not touch must show it too.
 export const DUPLICATE_NAME = 'Variation names must be unique'
 
-export const flagTypes = ['boolean', 'string', 'number'] as const
+export const flagTypes = ['boolean', 'string', 'number', 'json'] as const
 export type FlagType = (typeof flagTypes)[number]
 
-// The form edits every variation value as text; this says whether that text fits the type.
-export function valueFitsType(type: FlagType, value: string) {
-  if (type === 'boolean') return value === 'true' || value === 'false'
-  // Number('') is 0, so a blank value is ruled out first.
-  if (type === 'number')
-    return value.trim() !== '' && Number.isFinite(Number(value))
-  return true
+function isJson(value: string) {
+  try {
+    JSON.parse(value)
+    return true
+  } catch {
+    return false
+  }
 }
+
+// The form edits every variation value as text. Per type: whether that text fits, and the
+// message when it does not. A Record over the types, so a new type cannot skip either.
+const valueChecks: Record<
+  FlagType,
+  { fits: (value: string) => boolean; message: string }
+> = {
+  boolean: {
+    fits: (value) => value === 'true' || value === 'false',
+    message: 'Choose true or false',
+  },
+  // Any text is a string, so this message never shows.
+  string: { fits: () => true, message: '' },
+  number: {
+    // Number('') is 0, so a blank value is ruled out first.
+    fits: (value) => value.trim() !== '' && Number.isFinite(Number(value)),
+    message: 'Enter a number',
+  },
+  json: { fits: isJson, message: 'Enter valid JSON' },
+}
+
+export const valueFitsType = (type: FlagType, value: string) =>
+  valueChecks[type].fits(value)
 
 const variationSchema = z.object({
   id: z.string(),
@@ -84,8 +107,7 @@ export const flagSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['variations', i, 'value'],
-          message:
-            flag.type === 'boolean' ? 'Choose true or false' : 'Enter a number',
+          message: valueChecks[flag.type].message,
         })
       }
     })

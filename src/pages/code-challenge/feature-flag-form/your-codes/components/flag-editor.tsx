@@ -252,6 +252,18 @@ export function FlagEditor() {
                                 <option value="true">true</option>
                                 <option value="false">false</option>
                               </select>
+                            ) : type === 'json' ? (
+                              <textarea
+                                {...aria}
+                                aria-label={`Variation ${i + 1} value`}
+                                className="block min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 font-mono text-base aria-invalid:border-destructive sm:text-sm"
+                                placeholder='{ "color": "red" }'
+                                spellCheck={false}
+                                value={sub.state.value}
+                                onChange={(e) =>
+                                  sub.handleChange(e.target.value)
+                                }
+                              />
                             ) : (
                               <Input
                                 {...aria}

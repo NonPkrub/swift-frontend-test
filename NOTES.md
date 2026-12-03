@@ -69,12 +69,13 @@ Other output rules:
 
 GoFeatureFlag's own editor (https://gofeatureflag.org/editor) offers more than the brief asks for. The features below bring this editor closer to it, with the output shapes measured in that editor. Each one is opt-in: its key appears in the output only after you use it, so the first load still equals `expected.json`, and the tests that pin it stay unchanged.
 
-| Feature                                              | Output when used                                                                                                                                                                          |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Track events checkbox, on by default, by Enabled     | `"trackEvents": false`, only while it is off. Written after `disable`                                                                                                                     |
-| Version field, by Enabled                            | `"version": "1.2.0"`, trimmed, only when not blank. Written last                                                                                                                          |
-| Metadata rows (key and value) under Description      | `"metadata": { "owner": "team-a" }`, after `description` when both are set, only when it has an entry. A key is required, unique, and not `description`, which the Description field owns |
-| Operator `not`, one new row in the `OPERATORS` table | `role not 'admin'` in the query. Nothing else changed: the enum, the value check, the query builder and the operator select all read the table                                            |
+| Feature                                              | Output when used                                                                                                                                                                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Track events checkbox, on by default, by Enabled     | `"trackEvents": false`, only while it is off. Written after `disable`                                                                                                                                                 |
+| Version field, by Enabled                            | `"version": "1.2.0"`, trimmed, only when not blank. Written last                                                                                                                                                      |
+| Metadata rows (key and value) under Description      | `"metadata": { "owner": "team-a" }`, after `description` when both are set, only when it has an entry. A key is required, unique, and not `description`, which the Description field owns                             |
+| Operator `not`, one new row in the `OPERATORS` table | `role not 'admin'` in the query. Nothing else changed: the enum, the value check, the query builder and the operator select all read the table                                                                        |
+| Flag type `json`: each value is a textarea           | The parsed value, such as `"on": { "color": "red" }`. A value that does not parse shows "Enter valid JSON". Switching type still clears values that no longer fit; `true`, `false` and numbers are JSON, so they stay |
 
 What stays different on purpose:
 
@@ -121,7 +122,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 60 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
+- 63 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
 - 9 Playwright tests in `e2e/` load the real page in Chromium. They check that the page shows only the editor under a slim header with the theme toggle, the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
@@ -152,7 +153,7 @@ A value that contains `'` is printed as typed, so `name == 'O'Brien'` is not a v
 - **Rule names are not in the output.** `expected.json` has no rule name, and the output must match it exactly ([ADR 0002](docs/adr/0002-match-expected-json-over-real-gofeatureflag.md)).
 - **A value that looks like a number is written bare.** So `targetingKey == 10110` cannot be forced to the string `'10110'`. This is a known limit. A fix would be a per-condition choice between text and number.
 - **Positional arguments** in `newCondition(attribute, operator, value)` and `fieldError(field, showUntouched)`. Each takes two or three arguments whose order is easy to read at the call site, and every caller is in this folder, so an options object would add more than it saves.
-- **No `never` check** in `typedValue` (`logic/to-output.ts`) and `conditionQuery` (`logic/query.ts`). Each branches on three cases, and the last one is the fallback, so TypeScript would not flag a fourth case. Both are small and local, and the unit tests cover every case.
+- **No `never` check** in `conditionQuery` (`logic/query.ts`). It branches on three cases, and the last one is the fallback, so TypeScript would not flag a fourth case. It is small and local, and the unit tests cover every case. The flag type's checks (`schema/flag.ts`) and `typedValue` (`logic/to-output.ts`) became a `Record` over the flag types when `json` was added, the fourth case this note warned about, so tsc now rejects a type that one of them misses.
 - **The 12 `any` in `AnyForm`.** They come from TS2589 and are explained in "Casts and `any`".
 
 ### The JSON preview needs internet access

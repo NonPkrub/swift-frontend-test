@@ -25,7 +25,7 @@ export function toOutput(flag: Flag) {
         variations: Object.fromEntries(
           flag.variations.map((variation) => [
             variation.name,
-            typedValue(flag.type, variation.value),
+            typedValue[flag.type](variation.value),
           ]),
         ),
         ...(targeting.length === 0 ? {} : { targeting }),
@@ -39,8 +39,11 @@ export function toOutput(flag: Flag) {
   }
 }
 
-function typedValue(type: FlagType, value: string) {
-  if (type === 'boolean') return value === 'true'
-  if (type === 'number') return Number(value)
-  return value
+// The text the form holds -> the value the output prints. A Record over the types, so a new
+// type cannot fall through to a string.
+const typedValue: Record<FlagType, (value: string) => unknown> = {
+  boolean: (value) => value === 'true',
+  string: (value) => value,
+  number: Number,
+  json: (value) => JSON.parse(value),
 }

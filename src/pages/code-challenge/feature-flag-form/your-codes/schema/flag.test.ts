@@ -136,6 +136,32 @@ test('each variation value must fit the flag type', () => {
   ).toBeUndefined()
 })
 
+test('a json flag needs each value to parse as JSON', () => {
+  const flag = sampleFlag()
+  const [on, off] = flag.variations
+  const json = (first: string, second: string) =>
+    flagSchema.safeParse({
+      ...flag,
+      type: 'json',
+      variations: [
+        { ...on, value: first },
+        { ...off, value: second },
+      ],
+    }).error?.issues
+  expect(json('{"color": "red"}', '[1, 2]')).toBeUndefined()
+  expect(json('"text"', 'null')).toBeUndefined()
+  expect(json('{color: red}', '')).toEqual([
+    expect.objectContaining({
+      path: ['variations', 0, 'value'],
+      message: 'Enter valid JSON',
+    }),
+    expect.objectContaining({
+      path: ['variations', 1, 'value'],
+      message: 'Enter valid JSON',
+    }),
+  ])
+})
+
 const withRule = (changes: Partial<Rule>) => {
   const flag = sampleFlag()
   return { ...flag, rules: [{ ...flag.rules[0], ...changes }] }

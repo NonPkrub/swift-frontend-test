@@ -95,6 +95,23 @@ test('a blank description is left out', () => {
   expect(output.flags['my-new-feature']).not.toHaveProperty('metadata')
 })
 
+test('json variation values come out parsed', () => {
+  const flag = sampleFlag()
+  const [first, second] = flag.variations
+  const output = toOutput({
+    ...flag,
+    type: 'json',
+    variations: [
+      { ...first, value: '{ "color": "red", "sizes": [1, 2] }' },
+      { ...second, value: 'null' },
+    ],
+  })
+  expect(output.flags['my-new-feature'].variations).toStrictEqual({
+    on: { color: 'red', sizes: [1, 2] },
+    off: null,
+  })
+})
+
 test('number and string variation values come out as real numbers and strings', () => {
   const flag = sampleFlag()
   const [first, second] = flag.variations

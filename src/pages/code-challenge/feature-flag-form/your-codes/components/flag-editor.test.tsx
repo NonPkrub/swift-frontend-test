@@ -279,6 +279,29 @@ test('changing the type clears values that no longer fit, and the preview prints
   })
 })
 
+test('the json type edits each value in a textarea, checks it, and prints it parsed', () => {
+  render(<FlagEditor />)
+  type(screen.getByRole('combobox', { name: 'Type' }), 'json')
+  const on = screen.getByLabelText<HTMLTextAreaElement>('Variation 1 value')
+  expect(on.tagName).toBe('TEXTAREA')
+  // true and false are JSON too, so switching keeps them.
+  expect(on.value).toBe('true')
+
+  type(on, '{"color": "red"}')
+  expect(JSON.parse(preview()).flags['my-new-feature'].variations).toEqual({
+    on: { color: 'red' },
+    off: false,
+  })
+  type(on, '{color}')
+  expect(errorOf(on)).toBe('Enter valid JSON')
+
+  type(on, '{"color": "red"}')
+  type(screen.getByRole('combobox', { name: 'Type' }), 'boolean')
+  expect(
+    screen.getByLabelText<HTMLSelectElement>('Variation 1 value').value,
+  ).toBe('')
+})
+
 const status = () => screen.getByRole('status').textContent
 const invalidControls = () =>
   Array.from(document.querySelectorAll('[aria-invalid="true"]'))
