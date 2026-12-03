@@ -1,4 +1,4 @@
-import type { Flag, Rule, Variation } from '../schema/flag'
+import type { Flag, Metadata, Rule, Variation } from '../schema/flag'
 import type { Condition, Group } from '../schema/group'
 import type { Operator } from '../schema/operators'
 
@@ -7,6 +7,7 @@ export function sampleFlag(): Flag {
   return {
     key: 'my-new-feature',
     description: '',
+    metadata: [],
     enabled: true,
     trackEvents: true,
     version: '',
@@ -27,6 +28,10 @@ export function sampleFlag(): Flag {
 // Ids are made once, at creation, so React keys survive add/remove/reorder.
 export function newVariation(name = '', value = ''): Variation {
   return { id: crypto.randomUUID(), name, value }
+}
+
+export function newMetadata(key = '', value = ''): Metadata {
+  return { id: crypto.randomUUID(), key, value }
 }
 
 // The author picks the served variation, so a new rule serves none until then.

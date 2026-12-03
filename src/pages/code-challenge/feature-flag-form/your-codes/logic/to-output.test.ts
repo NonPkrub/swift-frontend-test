@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { sampleFlag } from './factories'
+import { newMetadata, sampleFlag } from './factories'
 import { toOutput } from './to-output'
 
 // expected.json from the brief (assignment.tsx), typed out by hand.
@@ -75,6 +75,19 @@ test('trackEvents: false and a trimmed version come last, only when set', () => 
   const defaults = toOutput({ ...sampleFlag(), version: '  ' })
   expect(defaults.flags['my-new-feature']).not.toHaveProperty('trackEvents')
   expect(defaults.flags['my-new-feature']).not.toHaveProperty('version')
+})
+
+test('metadata rows join the description in metadata, in row order', () => {
+  const metadata = [newMetadata('owner', 'team-a'), newMetadata('jira', '')]
+  const withBoth = toOutput({ ...sampleFlag(), description: 'Beta', metadata })
+  expect(JSON.stringify(withBoth.flags['my-new-feature'].metadata)).toBe(
+    JSON.stringify({ description: 'Beta', owner: 'team-a', jira: '' }),
+  )
+  const rowsOnly = toOutput({ ...sampleFlag(), metadata })
+  expect(rowsOnly.flags['my-new-feature'].metadata).toStrictEqual({
+    owner: 'team-a',
+    jira: '',
+  })
 })
 
 test('a blank description is left out', () => {

@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import {
   newCondition,
   newGroup,
+  newMetadata,
   newVariation,
   sampleFlag,
 } from '../logic/factories'
@@ -46,6 +47,26 @@ test('the parsed flag keeps trackEvents and version, typed', () => {
     ['trackEvents'],
   ])
   expect(errorPaths({ ...sampleFlag(), version: 2 })).toEqual([['version']])
+})
+
+test('metadata keys are required, unique, and not "description"', () => {
+  const withMetadata = (...keys: Array<string>) => ({
+    ...sampleFlag(),
+    metadata: keys.map((key) => newMetadata(key, 'x')),
+  })
+  expect(errorPaths(withMetadata('owner', 'team'))).toBeUndefined()
+  expect(errorPaths(withMetadata('owner', ' '))).toEqual([
+    ['metadata', 1, 'key'],
+  ])
+  // Every copy of a repeated key gets the error, as with variation names.
+  expect(errorPaths(withMetadata('owner', 'team', 'owner'))).toEqual([
+    ['metadata', 0, 'key'],
+    ['metadata', 2, 'key'],
+  ])
+  // The Description field writes metadata.description.
+  expect(errorPaths(withMetadata('description'))).toEqual([
+    ['metadata', 0, 'key'],
+  ])
 })
 
 test('a flag needs at least two variations', () => {

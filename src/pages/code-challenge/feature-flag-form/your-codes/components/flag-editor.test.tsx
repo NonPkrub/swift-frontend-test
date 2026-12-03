@@ -120,6 +120,32 @@ test('turning Track events off and filling Version add trackEvents: false and ve
   ])
 })
 
+test('a metadata row adds its key and value to metadata; removing it removes metadata', () => {
+  render(<FlagEditor />)
+  fireEvent.click(screen.getByRole('button', { name: 'Add metadata' }))
+  fireEvent.change(screen.getByLabelText('Metadata 1 key'), {
+    target: { value: 'owner' },
+  })
+  fireEvent.change(screen.getByLabelText('Metadata 1 value'), {
+    target: { value: 'team-a' },
+  })
+  expect(JSON.parse(preview()).flags['my-new-feature'].metadata).toEqual({
+    owner: 'team-a',
+  })
+
+  fireEvent.change(screen.getByLabelText('Metadata 1 key'), {
+    target: { value: 'description' },
+  })
+  expect(errorOf(screen.getByLabelText('Metadata 1 key'))).toBe(
+    'Use the Description field for description',
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Remove metadata 1' }))
+  expect(JSON.parse(preview()).flags['my-new-feature']).not.toHaveProperty(
+    'metadata',
+  )
+})
+
 const targeting = () =>
   JSON.parse(preview()).flags['my-new-feature'].targeting as Array<{
     query: string

@@ -16,6 +16,7 @@ import {
 } from '../schema/flag'
 import { focusRing, labelText, selectClass, tap } from './classes'
 import { fieldError, formIssues } from './field-error'
+import { MetadataList } from './metadata-list'
 import { RuleList } from './rule-list'
 import { useFlagForm } from './use-flag-form'
 import type { FlagForm } from './use-flag-form'
@@ -133,6 +134,7 @@ export function FlagEditor() {
               </label>
             )}
           </form.Field>
+          <MetadataList form={form} />
           <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
             <form.Field name="enabled">
               {(field) => (

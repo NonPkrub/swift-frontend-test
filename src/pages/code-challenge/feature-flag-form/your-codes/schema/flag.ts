@@ -23,6 +23,19 @@ const variationSchema = z.object({
   value: z.string(),
 })
 
+// One free key/value pair of the flag's metadata. The Description field owns `description`.
+const metadataSchema = z.object({
+  id: z.string(),
+  key: z
+    .string()
+    .refine((key) => key.trim() !== '', 'Enter a key')
+    .refine(
+      (key) => key !== 'description',
+      'Use the Description field for description',
+    ),
+  value: z.string(),
+})
+
 const ruleSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -42,6 +55,7 @@ export const flagSchema = z
     // Any characters, as in GoFeatureFlag: a JSON key can be any string.
     key: z.string().refine((key) => key.trim() !== '', 'Enter a flag key'),
     description: z.string(),
+    metadata: z.array(metadataSchema),
     enabled: z.boolean(),
     trackEvents: z.boolean(),
     version: z.string(),
@@ -75,6 +89,16 @@ export const flagSchema = z
         })
       }
     })
+    const keys = flag.metadata.map((entry) => entry.key)
+    keys.forEach((key, i) => {
+      if (key.trim() !== '' && keys.indexOf(key) !== keys.lastIndexOf(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['metadata', i, 'key'],
+          message: 'Metadata keys must be unique',
+        })
+      }
+    })
     flag.rules.forEach((rule, i) => {
       if (!names.includes(rule.variation)) {
         ctx.addIssue({
@@ -95,4 +119,5 @@ export const flagSchema = z
 
 export type Flag = z.infer<typeof flagSchema>
 export type Variation = Flag['variations'][number]
+export type Metadata = Flag['metadata'][number]
 export type Rule = Flag['rules'][number]
