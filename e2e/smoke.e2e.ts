@@ -35,3 +35,15 @@ test('the preview shows expected.json on first load', async ({ page }) => {
 
   expect(JSON.parse((await preview.jsonValue()) as string)).toEqual(expected)
 })
+
+test('the page shows only the editor, not the brief', async ({ page }) => {
+  await page.goto('/code-challenge/feature-flag-form')
+  await expect(
+    page.getByRole('heading', { name: 'Feature Flag Editor', exact: true }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Coding Challenge: The Feature Flag Editor',
+    }),
+  ).toHaveCount(0)
+})

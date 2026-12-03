@@ -104,7 +104,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 ## Testing
 
 - 54 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
-- 7 Playwright tests in `e2e/` load the real page in Chromium. They check the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
+- 8 Playwright tests in `e2e/` load the real page in Chromium. They check that the page shows only the editor, the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
 
@@ -142,6 +142,8 @@ A value that contains `'` is printed as typed, so `name == 'O'Brien'` is not a v
 Monaco loads from jsDelivr at run time. See "The JSON preview loads its editor from a CDN" under Production notes.
 
 ### Changes outside `your-codes`
+
+- `src/pages/code-challenge/feature-flag-form/index.tsx` renders the editor directly. The starter rendered Swift's assignment page (the brief, the tech list and `expected.json`) with the editor below it; the brief does not ask for that page to stay, so the route now shows only the Feature Flag Editor. `assignment.tsx` and `README.md` are unchanged and still in the repo.
 
 - `src/styles.css`, while polishing errors and accessibility. The starter put its color mapping, such as `--color-border: var(--border)`, in `:root` instead of `@theme inline`. Tailwind 4 makes color classes only from `@theme`, so `border-border`, `bg-background`, `text-destructive`, `ring-ring` and the other shadcn color classes produced no CSS. Borders took the text color, and error text was never red. The fix moves the mapping into `@theme inline`, adds the light theme values the starter did not have, and gives the "auto" dark mode its dark values. `--input` is darker than shadcn's default, so field borders reach 3:1 contrast. The starter's other pages and the shadcn components now get shadcn's intended colors too. The change stays inside the theme token blocks of that one file.
 - `vite.config.ts`. The dev tools event bus uses a port the OS picks, because the default 4206 made `vite dev` hang on a Windows machine. Vitest runs without the TanStack Start plugin, which loaded a second copy of React. `PROGRESS.md` Workarounds has the details.
