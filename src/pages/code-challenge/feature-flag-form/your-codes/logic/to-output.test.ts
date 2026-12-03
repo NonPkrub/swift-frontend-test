@@ -55,6 +55,28 @@ test('a description adds metadata and a disabled flag adds disable: true', () =>
     disable: true,
   })
 })
+test('trackEvents: false and a trimmed version come last, only when set', () => {
+  const output = toOutput({
+    ...sampleFlag(),
+    rules: [],
+    enabled: false,
+    trackEvents: false,
+    version: ' 1.2.0 ',
+  })
+  expect(JSON.stringify(output.flags['my-new-feature'])).toBe(
+    JSON.stringify({
+      variations: { on: true, off: false },
+      defaultRule: { variation: 'off' },
+      disable: true,
+      trackEvents: false,
+      version: '1.2.0',
+    }),
+  )
+  const defaults = toOutput({ ...sampleFlag(), version: '  ' })
+  expect(defaults.flags['my-new-feature']).not.toHaveProperty('trackEvents')
+  expect(defaults.flags['my-new-feature']).not.toHaveProperty('version')
+})
+
 test('a blank description is left out', () => {
   const output = toOutput({ ...sampleFlag(), description: '   ' })
   expect(output.flags['my-new-feature']).not.toHaveProperty('metadata')

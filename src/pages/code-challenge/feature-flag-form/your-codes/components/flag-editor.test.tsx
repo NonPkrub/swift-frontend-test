@@ -96,6 +96,30 @@ test('a duplicate name shows on both copies, so the count matches the messages s
   expect(document.querySelectorAll('p[id$="-error"]')).toHaveLength(3)
 })
 
+test('turning Track events off and filling Version add trackEvents: false and version last', () => {
+  render(<FlagEditor />)
+  const trackEvents = screen.getByRole('checkbox', { name: 'Track events' })
+  expect((trackEvents as HTMLInputElement).checked).toBe(true)
+
+  fireEvent.click(trackEvents)
+  fireEvent.change(screen.getByLabelText('Version'), {
+    target: { value: '1.2.0' },
+  })
+  const flag = JSON.parse(preview()).flags['my-new-feature'] as object
+  expect(Object.entries(flag).slice(-2)).toEqual([
+    ['trackEvents', false],
+    ['version', '1.2.0'],
+  ])
+
+  fireEvent.click(trackEvents)
+  fireEvent.change(screen.getByLabelText('Version'), { target: { value: '' } })
+  expect(Object.keys(JSON.parse(preview()).flags['my-new-feature'])).toEqual([
+    'variations',
+    'targeting',
+    'defaultRule',
+  ])
+})
+
 const targeting = () =>
   JSON.parse(preview()).flags['my-new-feature'].targeting as Array<{
     query: string

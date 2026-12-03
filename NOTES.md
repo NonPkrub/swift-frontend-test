@@ -64,6 +64,21 @@ Other output rules:
 - An optional key appears only when it carries something. `targeting` appears when there is a rule, `metadata.description` when there is a description, and `disable: true` when the flag is turned off.
 - Rule names show in the form only, because `expected.json` has no rule name.
 
+## Closer to GoFeatureFlag
+
+GoFeatureFlag's own editor (https://gofeatureflag.org/editor) offers more than the brief asks for. The features below bring this editor closer to it, with the output shapes measured in that editor. Each one is opt-in: its key appears in the output only after you use it, so the first load still equals `expected.json`, and the tests that pin it stay unchanged.
+
+| Feature                                          | Output when used                                                      |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| Track events checkbox, on by default, by Enabled | `"trackEvents": false`, only while it is off. Written after `disable` |
+| Version field, by Enabled                        | `"version": "1.2.0"`, trimmed, only when not blank. Written last      |
+
+What stays different on purpose:
+
+- The rule `name` is not in the output, because `expected.json` has no rule name.
+- The output keeps the brief's `{ "flags": { "<key>": … } }` wrapper.
+- A rule that serves one variation keeps the brief's single-number `"percentage": 50` beside `"variation"` (ADR 0002).
+
 ## Group and Role
 
 The brief asks for "Group & Role management" and does not define either word. I read both as parts of a targeting query, because the editor's output is a flag config.
@@ -103,7 +118,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 54 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
+- 57 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
 - 9 Playwright tests in `e2e/` load the real page in Chromium. They check that the page shows only the editor under a slim header with the theme toggle, the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.

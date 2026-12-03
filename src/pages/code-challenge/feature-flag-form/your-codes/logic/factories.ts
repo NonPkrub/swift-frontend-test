@@ -8,6 +8,8 @@ export function sampleFlag(): Flag {
     key: 'my-new-feature',
     description: '',
     enabled: true,
+    trackEvents: true,
+    version: '',
     type: 'boolean',
     variations: [newVariation('on', 'true'), newVariation('off', 'false')],
     defaultVariation: 'off',

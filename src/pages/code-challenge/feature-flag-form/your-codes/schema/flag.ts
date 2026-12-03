@@ -47,6 +47,8 @@ export const flagSchema = z
       ),
     description: z.string(),
     enabled: z.boolean(),
+    trackEvents: z.boolean(),
+    version: z.string(),
     type: z.enum(flagTypes),
     variations: z.array(variationSchema).min(2, 'Add at least two variations'),
     defaultVariation: z.string(),

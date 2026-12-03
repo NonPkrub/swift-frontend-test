@@ -3,9 +3,10 @@ import { buildQuery } from './query'
 
 // Form values -> the GoFeatureFlag config the preview shows. Ids never reach the output, and
 // optional keys are added only when they carry something (no empty metadata, no disable: false,
-// no empty targeting). Keys are written in the brief's order, which JSON.stringify keeps.
+// no trackEvents: true, no blank version, no empty targeting). Keys are written in the brief's order, which JSON.stringify keeps.
 export function toOutput(flag: Flag) {
   const description = flag.description.trim()
+  const version = flag.version.trim()
   const targeting = flag.rules.map((rule) => ({
     query: buildQuery(rule.group),
     ...(rule.percentage === '' ? {} : { percentage: Number(rule.percentage) }),
@@ -24,6 +25,8 @@ export function toOutput(flag: Flag) {
         defaultRule: { variation: flag.defaultVariation },
         ...(description === '' ? {} : { metadata: { description } }),
         ...(flag.enabled ? {} : { disable: true }),
+        ...(flag.trackEvents ? {} : { trackEvents: false }),
+        ...(version === '' ? {} : { version }),
       },
     },
   }

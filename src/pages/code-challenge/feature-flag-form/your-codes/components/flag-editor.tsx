@@ -24,6 +24,8 @@ import { VariationSelect } from './variation-select'
 const sectionClass =
   'min-w-0 space-y-3 rounded-xl border border-border p-3 sm:p-4'
 
+const checkboxLabel = cn('flex w-fit items-center gap-2', labelText, tap)
+
 // Monaco paints its own colors, so it follows the page theme: the starter's theme toggle puts a
 // `dark` class on <html>. The server renders no editor, so it reports light.
 function useDarkPage() {
@@ -131,21 +133,46 @@ export function FlagEditor() {
               </label>
             )}
           </form.Field>
-          <form.Field name="enabled">
-            {(field) => (
-              <label
-                className={cn('flex w-fit items-center gap-2', labelText, tap)}
-              >
-                <input
-                  type="checkbox"
-                  className="size-4 accent-primary"
-                  checked={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.checked)}
-                />
-                Enabled
-              </label>
-            )}
-          </form.Field>
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
+            <form.Field name="enabled">
+              {(field) => (
+                <label className={checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-primary"
+                    checked={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.checked)}
+                  />
+                  Enabled
+                </label>
+              )}
+            </form.Field>
+            <form.Field name="trackEvents">
+              {(field) => (
+                <label className={checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-primary"
+                    checked={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.checked)}
+                  />
+                  Track events
+                </label>
+              )}
+            </form.Field>
+            <form.Field name="version">
+              {(field) => (
+                <label className="block space-y-1">
+                  <span className={labelText}>Version</span>
+                  <Input
+                    className={cn(tap, 'w-32')}
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                </label>
+              )}
+            </form.Field>
+          </div>
         </fieldset>
 
         <fieldset className={sectionClass}>

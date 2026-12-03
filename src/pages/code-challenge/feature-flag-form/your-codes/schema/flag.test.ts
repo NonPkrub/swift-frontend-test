@@ -32,6 +32,19 @@ test('the key may also use underscores, dots and slashes, still lowercase', () =
   }
 })
 
+test('the parsed flag keeps trackEvents and version, typed', () => {
+  const parsed = flagSchema.safeParse({
+    ...sampleFlag(),
+    trackEvents: false,
+    version: '1.2.0',
+  })
+  expect(parsed.data).toMatchObject({ trackEvents: false, version: '1.2.0' })
+  expect(errorPaths({ ...sampleFlag(), trackEvents: 'no' })).toEqual([
+    ['trackEvents'],
+  ])
+  expect(errorPaths({ ...sampleFlag(), version: 2 })).toEqual([['version']])
+})
+
 test('a flag needs at least two variations', () => {
   const flag = sampleFlag()
   // Dropping `on` also leaves the sample's rule serving a variation that no longer exists.
