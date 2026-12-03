@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-// Native HTML drag-and-drop moves a rule; the Up/Down buttons still work after it.
-
 type Output = {
   flags: Record<string, { targeting?: Array<{ query: string }> }>
 }
@@ -33,7 +31,6 @@ test('dragging a rule reorders the preview, and Up/Down still work', async ({
   await page.goto('/code-challenge/feature-flag-form')
   expect(await queries(page)).toEqual(["group == 'beta'"])
 
-  // A second rule with its own query.
   await page.getByRole('button', { name: 'Add rule' }).click()
   const rule1 = page.getByRole('group', { name: 'Rule 1' })
   const rule2 = page.getByRole('group', { name: 'Rule 2' })
@@ -51,13 +48,11 @@ test('dragging a rule reorders the preview, and Up/Down still work', async ({
   await rule2.getByLabel('Rule 2 name').dragTo(rule1)
   expect(await queries(page)).toEqual(["group == 'beta'", "role == 'admin'"])
 
-  // Drag rule 2's handle onto rule 1: rule 2 takes the first place.
   await rule2.getByTitle('Drag to reorder').dragTo(rule1)
   await expect
     .poll(() => queries(page))
     .toEqual(["role == 'admin'", "group == 'beta'"])
 
-  // The buttons still move rules after a drag.
   await page.getByRole('button', { name: 'Move rule 2 up' }).click()
   expect(await queries(page)).toEqual(["group == 'beta'", "role == 'admin'"])
   await page.getByRole('button', { name: 'Move rule 1 down' }).click()

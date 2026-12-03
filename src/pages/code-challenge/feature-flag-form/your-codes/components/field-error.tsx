@@ -16,8 +16,7 @@ type Field = {
 
 // When a field's error shows: once the field is touched, and submitting touches every field.
 // `showUntouched` is for fields whose error comes from editing another field (a renamed
-// variation, a removed member). `aria` goes on the control: it marks it invalid and points at the
-// message, so a screen reader reads the error with the control.
+// variation, a removed member).
 export function fieldError(field: Field, showUntouched = false) {
   const message = formIssues(field.form.state)[field.name]?.[0]?.message
   const shown =

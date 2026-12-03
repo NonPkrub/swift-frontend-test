@@ -11,8 +11,7 @@ import { RuleGroup } from './rule-group'
 import type { FlagForm } from './use-flag-form'
 import { VariationSelect } from './variation-select'
 
-// Targeting rules in priority order: the first rule that matches wins. Each rule is keyed by its
-// id, so moving it carries its inputs along; labels name the position ("Rule 2").
+// Targeting rules in priority order: the first rule that matches wins.
 export function RuleList({ form }: { form: FlagForm }) {
   const listRef = useRef<HTMLDivElement>(null)
   // The rule being dragged and the rule under the pointer, by index. Only set during a drag,
@@ -22,10 +21,9 @@ export function RuleList({ form }: { form: FlagForm }) {
     <form.Field name="rules" mode="array">
       {(field) => {
         const rules = field.state.value
-        // Focus stays on the moved rule's button, so pressing it again keeps moving that rule.
-        // At the top or bottom that button is disabled, so its opposite takes focus. The button
-        // is found by its name after the move ("Move rule 1 down"): rule ids are random per
-        // render environment, so they stay out of the DOM (server and client would disagree).
+        // Focus stays on the moved rule's button; at either end that button is disabled, so its
+        // opposite takes focus. Found by name, not id: rule ids are random per render
+        // environment, so they stay out of the DOM (server and client would disagree).
         const move = (from: number, to: number) => {
           flushSync(() => field.moveValue(from, to))
           const last = rules.length - 1
@@ -74,7 +72,7 @@ export function RuleList({ form }: { form: FlagForm }) {
                     if (!drag) return
                     e.preventDefault() // stops an input under the pointer inserting the drag text
                     setDrag(null)
-                    move(drag.from, i) // the Up/Down path: field.moveValue, then focus follows
+                    move(drag.from, i)
                   }}
                 >
                   <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +92,6 @@ export function RuleList({ form }: { form: FlagForm }) {
                         e.dataTransfer.effectAllowed = 'move'
                         // Firefox starts a drag only when some data is set.
                         e.dataTransfer.setData('text/plain', '')
-                        // Show the whole rule under the pointer, not just the handle.
                         const card = e.currentTarget.closest('fieldset')
                         if (card) {
                           const box = card.getBoundingClientRect()

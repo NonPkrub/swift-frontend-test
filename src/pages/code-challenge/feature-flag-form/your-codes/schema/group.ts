@@ -11,8 +11,6 @@ export const conditionSchema = z
     operator: z.enum(Object.keys(OPERATORS) as [Operator, ...Operator[]]),
     value: z.string(),
   })
-  // Every operator except pr compares against something, so it needs a value; a list needs
-  // at least one item, so ", ," is as empty as "".
   .superRefine((condition, ctx) => {
     const { input } = OPERATORS[condition.operator]
     const empty =

@@ -23,7 +23,6 @@ vi.mock('@monaco-editor/react', () => ({
 
 const preview = () => screen.getByTestId('json-preview').textContent
 
-// The preview on first load, copied character for character from the brief's expected.json.
 test("the preview shows the brief's expected.json on first render", () => {
   render(<FlagEditor />)
   expect(preview()).toBe(`{
@@ -136,8 +135,6 @@ test('rules can be added, moved and removed, and the preview follows their order
   )
 })
 
-// Groups are numbered like document sections: the root is Group 1, its first nested group is
-// Group 1.1, and every control a group owns is named after it.
 const group = (label: string) => screen.getByRole('group', { name: label })
 const click = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }))
@@ -218,8 +215,6 @@ test('changing the type clears values that no longer fit, and the preview prints
   })
 })
 
-// Errors: the count beside the preview covers every problem in the output; a field shows its own
-// error once touched, and submitting ("Show problems") touches them all.
 const status = () => screen.getByRole('status').textContent
 const invalidControls = () =>
   Array.from(document.querySelectorAll('[aria-invalid="true"]'))
@@ -253,8 +248,6 @@ test('a touched field shows its error, linked to it, and the count follows', () 
   expect(status()).toBe('No problems')
 })
 
-// Swift's brief: Zod checks the data at every level before it becomes output. So the preview
-// shows only a flag that passed the schema, and while the form is invalid it holds the last one.
 test('while the form is invalid the preview holds the last valid flag and says so; a fix updates it', () => {
   render(<FlagEditor />)
   const key = screen.getByLabelText('Flag key')

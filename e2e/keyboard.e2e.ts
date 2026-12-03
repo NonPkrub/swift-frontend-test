@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 
-// Every step here uses the keyboard only: Tab / Shift+Tab to move, typing, arrows in selects,
-// Enter and Space on buttons. No clicks.
-
 type Output = {
   flags: Record<
     string,
@@ -50,7 +47,6 @@ async function tabTo(page: Page, target: Locator, key = 'Tab', check = true) {
   throw new Error(`${key} never reached ${target.toString()}`)
 }
 
-// A visible focus indicator: a solid outline at least 2px wide around the focused element.
 async function expectVisibleFocus(page: Page) {
   const outline = await page.evaluate(() => {
     const style = getComputedStyle(document.activeElement as Element)
@@ -66,13 +62,11 @@ test('every editing action works from the keyboard alone, with visible focus', a
   await page.goto('/code-challenge/feature-flag-form')
   expect(await queries(page)).toEqual(["group == 'beta'"])
 
-  // Add a rule.
   await tabTo(page, page.getByRole('button', { name: 'Add rule' }))
   await page.keyboard.press('Enter')
   const rule2 = page.getByRole('group', { name: 'Rule 2' })
   await expect(rule2).toBeVisible()
 
-  // Edit its condition: type the attribute, pick an operator with the arrows, type the value.
   await tabTo(
     page,
     rule2.getByLabel('Group 1 condition 1 attribute', { exact: true }),
@@ -88,7 +82,6 @@ test('every editing action works from the keyboard alone, with visible focus', a
   await page.keyboard.press('ArrowDown') // "Choose a variation" -> on
   expect(await queries(page)).toEqual(["group == 'beta'", "role != 'admin'"])
 
-  // Add a nested group, fill its condition, then remove the group with Space.
   await tabTo(page, rule2.getByRole('button', { name: 'Add group to Group 1' }))
   await page.keyboard.press('Enter')
   await tabTo(
@@ -112,7 +105,7 @@ test('every editing action works from the keyboard alone, with visible focus', a
   await expect(rule2.getByRole('group', { name: 'Group 1.1' })).toHaveCount(0)
   expect(await queries(page)).toEqual(["group == 'beta'", "role != 'admin'"])
 
-  // Move rule 2 up. Focus follows it to the top, where "down" is the button left to press.
+  // Focus follows the rule to the top, where "down" is the button left to press.
   await tabTo(
     page,
     page.getByRole('button', { name: 'Move rule 2 up' }),

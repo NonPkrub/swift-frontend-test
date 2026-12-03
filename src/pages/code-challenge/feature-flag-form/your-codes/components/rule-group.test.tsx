@@ -58,8 +58,6 @@ test('a group three levels deep renders, adds/removes members, and reports an em
   removeButtons.forEach((button) => fireEvent.click(button))
   expect(within(deepest).queryAllByLabelText(/attribute$/)).toHaveLength(0)
 
-  // The error sits inside the empty group and is linked to it, so a screen reader reads it with
-  // the group's name.
   const error = within(deepest).getByText('Add a condition or a group')
   expect(deepest.getAttribute('aria-describedby')).toBe(error.id)
   expect(

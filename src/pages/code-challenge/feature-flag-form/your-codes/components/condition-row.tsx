@@ -8,14 +8,12 @@ import { selectClass, tap } from './classes'
 import { fieldError } from './field-error'
 import type { AnyForm } from './rule-group'
 
-// Offered in the attribute input; any other attribute can still be typed.
 const attributeSuggestions = ['role', 'group', 'email', 'targetingKey']
 
 // The attribute and value grow from 8rem and wrap onto their own lines when the row is narrow
 // (a phone, or a deeply nested group), so no control is squeezed below a usable width.
 const grow = 'min-w-0 flex-[1_1_8rem] space-y-1'
 
-// `label` names the row ("Group 1.2 condition 1"); each control's name starts with it.
 type Props = {
   form: AnyForm
   name: string

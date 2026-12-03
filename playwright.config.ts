@@ -9,7 +9,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // npm ships with every Node install, so this starts the dev server even
-    // where `pnpm` is not on PATH. It runs the package.json "dev" script.
+    // where `pnpm` is not on PATH.
     command: 'npm run dev',
     url: 'http://localhost:3000/code-challenge/feature-flag-form',
     reuseExistingServer: true,

@@ -3,9 +3,6 @@ import type { Page } from '@playwright/test'
 
 const PAGE = '/code-challenge/feature-flag-form'
 
-// Relative luminance (WCAG) of the page background, 0 = black, 1 = white.
-// The body itself can be transparent, so start from the form and walk up to the
-// first element that paints an opaque background.
 async function pageLuminance(page: Page) {
   return page.evaluate(() => {
     const ctx = document.createElement('canvas').getContext('2d')!
@@ -25,13 +22,12 @@ async function pageLuminance(page: Page) {
       }
       el = el.parentElement
     }
-    return -1 // no opaque background found: fails both checks below
+    throw new Error('no element with an opaque background above the form')
   })
 }
 
 async function expectDark(page: Page) {
   await expect(page.locator('html')).toHaveClass(/\bdark\b/)
-  // Monaco paints its own colors; it must switch to its dark theme too.
   await expect(page.locator('.monaco-editor').first()).toHaveClass(/vs-dark/, {
     timeout: 30_000,
   })
@@ -59,7 +55,6 @@ test('the theme toggle turns the page and the preview dark', async ({
   await expect(toggle).toHaveText('Dark')
   await expectDark(page)
 
-  // Still fits a phone in dark mode.
   await page.setViewportSize({ width: 390, height: 844 })
   const overflow = await page.evaluate(
     () =>

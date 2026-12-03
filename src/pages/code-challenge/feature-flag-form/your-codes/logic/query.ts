@@ -13,7 +13,6 @@ export function buildQuery(group: Group): string {
     .join(` ${group.combinator} `)
 }
 
-// The operator's row in OPERATORS says what follows it: one value, a list, or nothing.
 function conditionQuery({ attribute, operator, value }: Condition) {
   const { input } = OPERATORS[operator]
   if (input === 'none') return `${attribute} ${operator}`

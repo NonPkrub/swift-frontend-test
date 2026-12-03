@@ -33,10 +33,8 @@ const rule = (n: number) => screen.getByRole('group', { name: `Rule ${n}` })
 const status = () => screen.getByRole('status').textContent
 const preview = () => screen.getByTestId('json-preview').textContent
 
-// The brief: an efficient deeply nested form, with no needless re-renders.
 test('typing in a nested condition re-renders that field only, valid or not', () => {
   render(<FlagEditor />)
-  // Rule 1 gets a nested group, and a second rule exists beside it.
   click('Add group to Group 1')
   type(
     within(rule(1)).getByLabelText('Group 1.1 condition 1 attribute'),
@@ -51,13 +49,11 @@ test('typing in a nested condition re-renders that field only, valid or not', ()
   expect(status()).toBe('No problems')
   const edited = 'rules[0].group.members[1].members[0].value'
 
-  // Valid to valid: the preview follows, and no other field renders.
   rendered.length = 0
   type(value, 'admins')
   expect(rendered).toEqual([edited])
   expect(preview()).toContain("role == 'admins'")
 
-  // Valid to invalid and back: the problem count changes too, and still no other field renders.
   rendered.length = 0
   type(value, '')
   expect(status()).toBe('1 problem: preview shows the last valid flag')

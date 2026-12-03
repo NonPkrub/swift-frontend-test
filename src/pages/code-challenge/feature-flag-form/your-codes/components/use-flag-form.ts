@@ -21,8 +21,7 @@ const formSchema: StandardSchemaV1<FlagValues> = {
   '~standard': flagSchema['~standard'],
 }
 
-// The whole Zod schema validates the form on every change; each issue's path puts its error
-// on the matching field. useState keeps the sample's random ids stable across renders.
+// useState keeps the sample's random ids stable across renders.
 export function useFlagForm() {
   const [defaultValues] = useState<FlagValues>(sampleFlag)
   return useForm({ defaultValues, validators: { onChange: formSchema } })

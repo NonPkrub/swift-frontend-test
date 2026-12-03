@@ -153,12 +153,10 @@ export function FlagEditor() {
                   className={selectClass}
                   value={field.state.value}
                   onChange={(e) => {
-                    // The option values are the type list, so this finds one; the lookup
-                    // turns the select's string into a typed FlagType without a cast.
+                    // Narrows the select's string to FlagType without a cast.
                     const next = flagTypes.find((t) => t === e.target.value)
                     if (next === undefined) return
                     field.handleChange(next)
-                    // Clear values that no longer fit, so a number flag never holds "true".
                     form.getFieldValue('variations').forEach((variation, i) => {
                       if (!valueFitsType(next, variation.value)) {
                         form.setFieldValue(`variations[${i}].value`, '')
@@ -283,13 +281,12 @@ export function FlagEditor() {
         >
           <h2 className="mr-auto font-semibold">JSON preview</h2>
           {/* A problem is a field with an error, touched or not, so the count equals the number
-              of messages a submit reveals. Only this part re-renders when the count changes. */}
+              of messages a submit reveals. */}
           <form.Subscribe
             selector={(state) => Object.keys(formIssues(state)).length}
           >
             {(problems) => (
               <>
-                {/* A live region: screen readers announce the count whenever it changes. */}
                 <p
                   role="status"
                   className={cn(

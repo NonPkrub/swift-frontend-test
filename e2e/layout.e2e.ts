@@ -22,7 +22,6 @@ for (const { name, width, height } of sizes) {
     expect(page_.scrollWidth).toBeLessThanOrEqual(page_.clientWidth)
 
     if (name === 'phone') {
-      // Every button, field and select in the form is at least 44px tall for a thumb.
       const heights = await page
         .locator('form :is(button, input:not([type=checkbox]), select)')
         .evaluateAll((elements) =>
@@ -58,8 +57,6 @@ for (const { name, width, height } of sizes) {
         process.env.SCREENSHOTS
           ? {
               path: `docs/screenshots/editor-${name}.png`,
-              // Hide the dev-only TanStack Devtools button and panel in the
-              // README shots; the CSS applies only while capturing.
               style:
                 '[aria-label="Open TanStack Devtools"], #tanstack_devtools { display: none !important; }',
             }

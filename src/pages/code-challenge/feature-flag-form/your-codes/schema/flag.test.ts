@@ -90,7 +90,6 @@ test('each variation value must fit the flag type', () => {
   ).toBeUndefined()
 })
 
-// The sample with its one rule changed, or with that rule's root group holding one condition.
 const withRule = (changes: Partial<Rule>) => {
   const flag = sampleFlag()
   return { ...flag, rules: [{ ...flag.rules[0], ...changes }] }
@@ -171,7 +170,6 @@ test('a group at any depth cannot be empty, and each error lands at its nested p
     [...thirdPath, 'members', 1, 'members'],
   ])
 
-  // The same tree filled in is valid.
   third.members[0] = newCondition('email', 'ew', '@acme.com')
   deepest.members.push(newCondition('targetingKey', 'pr'))
   expect(errorPaths(withRule({ group: tree }))).toBeUndefined()
