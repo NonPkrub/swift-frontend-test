@@ -13,6 +13,7 @@ export const OPERATORS = {
   ew: { label: 'ends with', input: 'value' },
   in: { label: 'in list', input: 'list' },
   pr: { label: 'is present', input: 'none' },
+  not: { label: 'not', input: 'value' },
 } as const satisfies Record<
   string,
   { label: string; input: 'value' | 'list' | 'none' }

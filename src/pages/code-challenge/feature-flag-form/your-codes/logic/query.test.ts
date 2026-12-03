@@ -82,6 +82,7 @@ const everyOperator = [
   ['email', 'ew', '.th', "email ew '.th'"],
   ['role', 'in', 'admin, editor', "role in ['admin', 'editor']"],
   ['email', 'pr', '', 'email pr'],
+  ['role', 'not', 'admin', "role not 'admin'"],
 ] as const
 
 test('the table has exactly the operators below', () => {

@@ -59,6 +59,7 @@ Other output rules:
 - In a query, numbers and `true` or `false` are written bare. Anything else is written in single quotes.
 - `in` takes a comma-separated list and prints it as `role in ['admin', 'owner']`.
 - `pr` (is present) takes no value and prints as `email pr`.
+- `not` takes one value and prints as `role not 'admin'`, as GoFeatureFlag's editor does (with our single quotes).
 - Only nested groups get parentheses, so a rule with one condition prints exactly `group == 'beta'`.
 - The flag key takes any characters, such as `My Flag` or `checkout/new-flow`. It is required and must not be blank or only spaces ("Enter a flag key"). This matches GoFeatureFlag, which accepts any flag name, and a JSON key can be any string. Swift's brief does not set a key format; `expected.json` only shows `my-new-feature`.
 - An optional key appears only when it carries something. `targeting` appears when there is a rule, `metadata.description` when there is a description, and `disable: true` when the flag is turned off.
@@ -68,11 +69,12 @@ Other output rules:
 
 GoFeatureFlag's own editor (https://gofeatureflag.org/editor) offers more than the brief asks for. The features below bring this editor closer to it, with the output shapes measured in that editor. Each one is opt-in: its key appears in the output only after you use it, so the first load still equals `expected.json`, and the tests that pin it stay unchanged.
 
-| Feature                                          | Output when used                                                                                                                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Track events checkbox, on by default, by Enabled | `"trackEvents": false`, only while it is off. Written after `disable`                                                                                                                     |
-| Version field, by Enabled                        | `"version": "1.2.0"`, trimmed, only when not blank. Written last                                                                                                                          |
-| Metadata rows (key and value) under Description  | `"metadata": { "owner": "team-a" }`, after `description` when both are set, only when it has an entry. A key is required, unique, and not `description`, which the Description field owns |
+| Feature                                              | Output when used                                                                                                                                                                          |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Track events checkbox, on by default, by Enabled     | `"trackEvents": false`, only while it is off. Written after `disable`                                                                                                                     |
+| Version field, by Enabled                            | `"version": "1.2.0"`, trimmed, only when not blank. Written last                                                                                                                          |
+| Metadata rows (key and value) under Description      | `"metadata": { "owner": "team-a" }`, after `description` when both are set, only when it has an entry. A key is required, unique, and not `description`, which the Description field owns |
+| Operator `not`, one new row in the `OPERATORS` table | `role not 'admin'` in the query. Nothing else changed: the enum, the value check, the query builder and the operator select all read the table                                            |
 
 What stays different on purpose:
 
@@ -119,7 +121,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 59 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
+- 60 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
 - 9 Playwright tests in `e2e/` load the real page in Chromium. They check that the page shows only the editor under a slim header with the theme toggle, the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
