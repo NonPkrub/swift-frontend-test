@@ -364,6 +364,20 @@ test('the default rule can serve a progressive rollout, and its end date must co
   })
 })
 
+test('a new progressive rollout shows every problem the header counts, the blank dates included', () => {
+  render(<FlagEditor />)
+  const defaultRule = screen.getByRole('group', { name: 'Default rule' })
+  type(within(defaultRule).getByLabelText('Serve mode'), 'progressive')
+
+  expect(status()).toBe(paused('4 problems'))
+  expect(errorOf(within(defaultRule).getByLabelText('Initial date'))).toBe(
+    'Enter a date',
+  )
+  expect(errorOf(within(defaultRule).getByLabelText('End date'))).toBe(
+    'Enter a date',
+  )
+})
+
 test('a pristine form shows no errors and counts no problems', () => {
   render(<FlagEditor />)
   expect(status()).toBe('No problems')

@@ -148,6 +148,9 @@ export function ServeFields({ form, name, context }: Props) {
                           </>
                         }
                         type="datetime-local"
+                        // A new rollout starts with blank dates, and a half-typed date
+                        // never fires a change, so wait-until-touched would hide them.
+                        showUntouched
                       />
                     </div>
                   )
@@ -171,15 +174,18 @@ function ServeInput({
   form,
   name,
   label,
+  showUntouched = false,
   ...input
-}: { form: FlagForm; name: InputName; label: ReactNode } & Omit<
-  ComponentProps<typeof Input>,
-  'form' | 'name'
->) {
+}: {
+  form: FlagForm
+  name: InputName
+  label: ReactNode
+  showUntouched?: boolean
+} & Omit<ComponentProps<typeof Input>, 'form' | 'name'>) {
   return (
     <form.Field name={name}>
       {(field) => {
-        const { aria, error } = fieldError(field)
+        const { aria, error } = fieldError(field, showUntouched)
         return (
           <div className="space-y-1">
             <label className="block space-y-1">
