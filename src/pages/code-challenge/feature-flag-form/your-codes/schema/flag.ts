@@ -42,8 +42,8 @@ export const flagSchema = z
     key: z
       .string()
       .regex(
-        /^[a-z0-9-]+$/,
-        'Enter a key using lowercase letters, digits and hyphens',
+        /^[a-z0-9._/-]+$/,
+        'Enter a key using lowercase letters, digits, hyphens, underscores, dots or slashes',
       ),
     description: z.string(),
     enabled: z.boolean(),

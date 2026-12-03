@@ -253,7 +253,7 @@ test('a touched field shows its error, linked to it, and the count follows', () 
   type(key, 'My Flag')
   expect(key.getAttribute('aria-invalid')).toBe('true')
   expect(errorOf(key)).toBe(
-    'Enter a key using lowercase letters, digits and hyphens',
+    'Enter a key using lowercase letters, digits, hyphens, underscores, dots or slashes',
   )
   expect(status()).toBe(paused('1 problem'))
 

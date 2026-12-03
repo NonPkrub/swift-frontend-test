@@ -17,10 +17,19 @@ test('the sample flag is valid', () => {
   expect(flagSchema.safeParse(sampleFlag()).success).toBe(true)
 })
 
-test('the key must be lowercase letters, digits and hyphens, and is required', () => {
+test('the key is required and rejects uppercase and spaces', () => {
   expect(errorPaths({ ...sampleFlag(), key: 'My Feature' })).toEqual([['key']])
   expect(errorPaths({ ...sampleFlag(), key: '' })).toEqual([['key']])
   expect(errorPaths({ ...sampleFlag(), key: 'beta-2' })).toBeUndefined()
+})
+
+test('the key may also use underscores, dots and slashes, still lowercase', () => {
+  for (const key of ['checkout/new-flow', 'my_flag', 'v1.2', 'team.a/beta_2']) {
+    expect(errorPaths({ ...sampleFlag(), key })).toBeUndefined()
+  }
+  for (const key of ['Checkout/new-flow', 'my flag', 'my@flag', 'beta+2']) {
+    expect(errorPaths({ ...sampleFlag(), key })).toEqual([['key']])
+  }
 })
 
 test('a flag needs at least two variations', () => {

@@ -5,7 +5,7 @@ How this half was built, in order. Decisions with their reasons are in `NOTES.md
 ## Status
 
 - The Feature Flag Editor is complete, including the optional drag-and-drop for rules.
-- 53 unit tests (Vitest) and 7 browser tests (Playwright): first-load output, keyboard-only use, phone and desktop layout, dark mode, drag-and-drop. Type check, lint, format and the production build pass.
+- 54 unit tests (Vitest) and 7 browser tests (Playwright): first-load output, keyboard-only use, phone and desktop layout, dark mode, drag-and-drop. Type check, lint, format and the production build pass.
 - The README run steps were checked in a fresh clone on Windows.
 - Run commands as `pnpm <script>`, or `corepack pnpm@10.20.0 <script>` where plain `pnpm` is missing (see Workarounds).
 
@@ -64,6 +64,7 @@ How this half was built, in order. Decisions with their reasons are in `NOTES.md
 
 ## Log
 
+- 12-03: the flag key also accepts `_`, `.` and `/` (still lowercase, no spaces), so flags can be namespaced like `checkout/new-flow`. Test first: "the key may also use underscores, dots and slashes, still lowercase" failed on `checkout/new-flow`, then passed; it also pins that uppercase, spaces, `@` and `+` stay rejected.
 - 12-03: manual test, step 6: renaming a variation to an existing name counted 3 problems but showed 2 messages, because the untouched copy hid its duplicate error. The variation-name field now shows that one error untouched (`DUPLICATE_NAME` exported from `schema/flag.ts`). Test first: "a duplicate name shows on both copies, so the count matches the messages shown" failed (`aria-invalid` null on the untouched copy), then passed. Step 14 reproduced exactly as the checklist says on this build.
 - 12-02: drag-and-drop for rules (`components/rule-list.tsx`). Native HTML DnD, no new package: an `aria-hidden` grip handle (lucide `GripVertical`, already a dependency) is the only draggable element; dropping on a rule calls the same `move(from, to)` as Up/Down (`field.moveValue`, focus follows). One `useState` `{ from, over }` (UI state, not form data) dims the dragged rule and draws a 3px line on the edge where it will land. New `e2e/drag.e2e.ts`: dragging from the name input moves nothing, dragging rule 2's handle onto rule 1 swaps the preview's queries, then Up and Down still work. Proven to fail twice: the drop moving the rule onto itself, and the whole card made draggable (the input drag then moved the rule). Gate: tsc, lint, format, 49 unit, 7 e2e, build.
 - 12-02: dark-mode Playwright spec (`e2e/dark-mode.e2e.ts`): toggle Auto -> Light -> Dark and "Auto" on a dark OS both give a dark page (luminance < 0.2) and Monaco `vs-dark`; no sideways scroll at 390px in dark. Proven to fail when Monaco is forced to the light theme. 6 e2e total.
