@@ -73,7 +73,7 @@ test('a flag needs at least two variations', () => {
   const flag = sampleFlag()
   // Dropping `on` also leaves the sample's rule serving a variation that no longer exists.
   expect(errorPaths({ ...flag, variations: flag.variations.slice(1) })).toEqual(
-    [['variations'], ['rules', 0, 'variation']],
+    [['variations'], ['rules', 0, 'serve', 'variation']],
   )
 })
 
@@ -92,7 +92,7 @@ test('variation names are required and unique', () => {
   expect(
     errorPaths({
       ...flag,
-      defaultVariation: 'on',
+      defaultRule: { kind: 'variation', variation: 'on' },
       variations: [on, newVariation('', 'false')],
     }),
   ).toEqual([['variations', 1, 'name']])
@@ -179,28 +179,121 @@ const conditionPath = (field: string) => [
   field,
 ]
 
+const serving = (variation: string, percentage = '') =>
+  withRule({ serve: { kind: 'variation', variation, percentage } })
+
 test('a rule must serve an existing variation', () => {
-  expect(errorPaths(withRule({ variation: 'missing' }))).toEqual([
-    ['rules', 0, 'variation'],
+  expect(errorPaths(serving('missing'))).toEqual([
+    ['rules', 0, 'serve', 'variation'],
   ])
-  expect(errorPaths(withRule({ variation: '' }))).toEqual([
-    ['rules', 0, 'variation'],
-  ])
+  expect(errorPaths(serving(''))).toEqual([['rules', 0, 'serve', 'variation']])
 })
 
 test('a rollout percentage is empty or a whole number from 0 to 100', () => {
-  expect(errorPaths(withRule({ percentage: '101' }))).toEqual([
-    ['rules', 0, 'percentage'],
+  for (const percentage of ['101', '2.5', '-1']) {
+    expect(errorPaths(serving('on', percentage))).toEqual([
+      ['rules', 0, 'serve', 'percentage'],
+    ])
+  }
+  for (const percentage of ['', '0', '100']) {
+    expect(errorPaths(serving('on', percentage))).toBeUndefined()
+  }
+})
+
+test('a percentage rollout needs whole-number weights that add up to 100, for a rule and for the default', () => {
+  const flag = sampleFlag()
+  const [on, off] = flag.variations
+  const rollout = (weights: Record<string, string>) => ({
+    kind: 'percentage' as const,
+    weights,
+  })
+  // Weights are keyed by this flag's variation ids, so the rule goes into this flag.
+  const atRule = (weights: Record<string, string>) => ({
+    ...flag,
+    rules: [{ ...flag.rules[0], serve: rollout(weights) }],
+  })
+  const weights = ['rules', 0, 'serve', 'weights']
+
+  expect(errorPaths(atRule({ [on.id]: '30', [off.id]: '70' }))).toBeUndefined()
+  // Weights are keyed by variation id. A blank or missing weight counts as 0, and a removed
+  // variation's weight is ignored.
+  expect(
+    errorPaths(atRule({ [on.id]: '100', [off.id]: '', removed: 'abc' })),
+  ).toBeUndefined()
+  expect(errorPaths(atRule({ [on.id]: '100' }))).toBeUndefined()
+  expect(errorPaths(atRule({ [on.id]: '2.5', [off.id]: '101' }))).toEqual([
+    [...weights, on.id],
+    [...weights, off.id],
   ])
-  expect(errorPaths(withRule({ percentage: '2.5' }))).toEqual([
-    ['rules', 0, 'percentage'],
+  expect(
+    flagSchema.safeParse(atRule({ [on.id]: '30', [off.id]: '60' })).error
+      ?.issues,
+  ).toEqual([
+    expect.objectContaining({
+      path: weights,
+      message: 'Weights must add up to 100 (now 90)',
+    }),
   ])
-  expect(errorPaths(withRule({ percentage: '-1' }))).toEqual([
-    ['rules', 0, 'percentage'],
+  expect(
+    errorPaths({ ...flag, defaultRule: rollout({ [on.id]: '50' }) }),
+  ).toEqual([['defaultRule', 'weights']])
+})
+
+test('a progressive rollout needs existing variations, 0-100 percentages, dates, and an end after the initial date', () => {
+  const step = (variation: string, percentage: string, date: string) => ({
+    variation,
+    percentage,
+    date,
+  })
+  const progressive = (
+    initial: ReturnType<typeof step>,
+    end: ReturnType<typeof step>,
+  ) => ({ kind: 'progressive' as const, initial, end })
+  const serve = ['rules', 0, 'serve']
+
+  expect(
+    errorPaths(
+      withRule({
+        serve: progressive(
+          step('off', '0', '2026-01-01T09:00'),
+          step('on', '100', '2026-01-08T09:00'),
+        ),
+      }),
+    ),
+  ).toBeUndefined()
+  expect(
+    errorPaths(
+      withRule({
+        serve: progressive(step('missing', '101', ''), step('', '100', 'soon')),
+      }),
+    ),
+  ).toEqual([
+    [...serve, 'initial', 'percentage'],
+    [...serve, 'initial', 'date'],
+    [...serve, 'end', 'date'],
+    [...serve, 'initial', 'variation'],
+    [...serve, 'end', 'variation'],
   ])
-  expect(errorPaths(withRule({ percentage: '' }))).toBeUndefined()
-  expect(errorPaths(withRule({ percentage: '0' }))).toBeUndefined()
-  expect(errorPaths(withRule({ percentage: '100' }))).toBeUndefined()
+  expect(
+    errorPaths(
+      withRule({
+        serve: progressive(
+          step('off', '0', '2026-01-08T09:00'),
+          step('on', '100', '2026-01-01T09:00'),
+        ),
+      }),
+    ),
+  ).toEqual([[...serve, 'end', 'date']])
+  // The same instant is not after it either.
+  expect(
+    errorPaths({
+      ...sampleFlag(),
+      defaultRule: progressive(
+        step('off', '0', '2026-01-01T09:00'),
+        step('on', '100', '2026-01-01T09:00'),
+      ),
+    }),
+  ).toEqual([['defaultRule', 'end', 'date']])
 })
 
 test('a condition needs an attribute, and a value unless its operator is pr', () => {
@@ -248,10 +341,12 @@ test('a group at any depth cannot be empty, and each error lands at its nested p
 })
 
 test('the default rule must name an existing variation', () => {
-  expect(errorPaths({ ...sampleFlag(), defaultVariation: 'missing' })).toEqual([
-    ['defaultVariation'],
-  ])
-  expect(errorPaths({ ...sampleFlag(), defaultVariation: '' })).toEqual([
-    ['defaultVariation'],
-  ])
+  for (const variation of ['missing', '']) {
+    expect(
+      errorPaths({
+        ...sampleFlag(),
+        defaultRule: { kind: 'variation', variation },
+      }),
+    ).toEqual([['defaultRule', 'variation']])
+  }
 })

@@ -309,6 +309,61 @@ const errorOf = (control: Element) =>
   document.getElementById(control.getAttribute('aria-describedby') ?? '')
     ?.textContent
 
+test('a rule switched to a percentage rollout starts split evenly and prints weights in place of variation', () => {
+  render(<FlagEditor />)
+  type(screen.getByLabelText('Rule 1 Serve mode'), 'percentage')
+  expect(targeting()).toStrictEqual([
+    { query: "group == 'beta'", percentage: { on: 50, off: 50 } },
+  ])
+
+  type(screen.getByLabelText('Rule 1 Weight for on'), '30')
+  // The total shows inside the Weights fieldset. Its legend is read as text, as getByLabelText
+  // does: jsdom's name computation drops the space at the end of the sr-only prefix.
+  const total = screen.getByText('Weights must add up to 100 (now 80)')
+  expect(total.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+    'Rule 1 Weights',
+  )
+  expect(status()).toBe(paused('1 problem'))
+  type(screen.getByLabelText('Rule 1 Weight for off'), '70')
+  expect(targeting()).toStrictEqual([
+    { query: "group == 'beta'", percentage: { on: 30, off: 70 } },
+  ])
+
+  // Back to one variation: the author picks it again.
+  type(screen.getByLabelText('Rule 1 Serve mode'), 'variation')
+  expect(errorOf(screen.getByLabelText('Rule 1 Serve'))).toBe(
+    'Choose one of the variations',
+  )
+})
+
+test('the default rule can serve a progressive rollout, and its end date must come after the initial date', () => {
+  render(<FlagEditor />)
+  const defaultRule = screen.getByRole('group', { name: 'Default rule' })
+  type(within(defaultRule).getByLabelText('Serve mode'), 'progressive')
+  type(within(defaultRule).getByLabelText('Initial variation'), 'off')
+  type(within(defaultRule).getByLabelText('Initial date'), '2026-01-01T09:00')
+  type(within(defaultRule).getByLabelText('End variation'), 'on')
+  const end = within(defaultRule).getByLabelText('End date')
+  type(end, '2025-12-31T09:00')
+  expect(errorOf(end)).toBe('Pick an end date after the initial date')
+
+  type(end, '2026-01-08T09:00')
+  expect(JSON.parse(preview()).flags['my-new-feature'].defaultRule).toEqual({
+    progressiveRollout: {
+      initial: {
+        variation: 'off',
+        percentage: 0,
+        date: new Date(2026, 0, 1, 9, 0).toISOString(),
+      },
+      end: {
+        variation: 'on',
+        percentage: 100,
+        date: new Date(2026, 0, 8, 9, 0).toISOString(),
+      },
+    },
+  })
+})
+
 test('a pristine form shows no errors and counts no problems', () => {
   render(<FlagEditor />)
   expect(status()).toBe('No problems')

@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { expect, test, vi } from 'vitest'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
 import type * as FieldErrorModule from './field-error'
 import { FlagEditor } from './flag-editor'
+
+afterEach(cleanup)
 
 vi.mock('@monaco-editor/react', () => ({
   Editor: ({ value }: { value?: string }) => (
@@ -61,4 +69,16 @@ test('typing in a nested condition re-renders that field only, valid or not', ()
   expect(status()).toBe('No problems')
   expect(rendered).toEqual([edited, edited])
   expect(preview()).toContain("role == 'owner'")
+})
+
+test('typing a percentage-rollout weight re-renders that weight and the total only', () => {
+  render(<FlagEditor />)
+  type(within(rule(1)).getByLabelText('Rule 1 Serve mode'), 'percentage')
+
+  rendered.length = 0
+  type(within(rule(1)).getByLabelText('Rule 1 Weight for on'), '40')
+  expect([...rendered].sort()).toEqual([
+    'rules[0].serve.weights',
+    expect.stringMatching(/^rules\[0\]\.serve\.weights\.[\w-]+$/),
+  ])
 })

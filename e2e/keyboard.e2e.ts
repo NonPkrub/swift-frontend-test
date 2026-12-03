@@ -78,7 +78,11 @@ test('every editing action works from the keyboard alone, with visible focus', a
   await page.keyboard.press('ArrowDown') // equals -> not equals
   await page.keyboard.press('Tab')
   await page.keyboard.type('admin')
-  await tabTo(page, rule2.getByLabel('Rule 2 Serve'), 'Shift+Tab')
+  await tabTo(
+    page,
+    rule2.getByRole('combobox', { name: 'Rule 2 Serve', exact: true }),
+    'Shift+Tab',
+  )
   await page.keyboard.press('ArrowDown') // "Choose a variation" -> on
   expect(await queries(page)).toEqual(["group == 'beta'", "role != 'admin'"])
 

@@ -1,10 +1,10 @@
 import { labelText, selectClass } from './classes'
 import { fieldError } from './field-error'
-import type { FlagForm } from './use-flag-form'
+import type { FlagForm, ServeName } from './use-flag-form'
 
 type Props = {
   form: FlagForm
-  name: 'defaultVariation' | `rules[${number}].variation`
+  name: `${ServeName}.variation` | `${ServeName}.${'initial' | 'end'}.variation`
   label: string
   // Read only by screen readers, before the label, so each rule's select has its own name
   // ("Rule 2 Serve") while the screen shows just "Serve".

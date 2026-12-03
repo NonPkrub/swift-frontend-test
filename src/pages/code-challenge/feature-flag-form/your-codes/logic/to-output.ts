@@ -1,4 +1,5 @@
-import type { Flag, FlagType } from '../schema/flag'
+import type { Flag, FlagType, Variation } from '../schema/flag'
+import type { Serve } from '../schema/serve'
 import { buildQuery } from './query'
 
 // Form values -> the GoFeatureFlag config the preview shows. Ids never reach the output, and
@@ -16,8 +17,7 @@ export function toOutput(flag: Flag) {
   const version = flag.version.trim()
   const targeting = flag.rules.map((rule) => ({
     query: buildQuery(rule.group),
-    ...(rule.percentage === '' ? {} : { percentage: Number(rule.percentage) }),
-    variation: rule.variation,
+    ...served(rule.serve, flag.variations),
   }))
   return {
     flags: {
@@ -29,7 +29,7 @@ export function toOutput(flag: Flag) {
           ]),
         ),
         ...(targeting.length === 0 ? {} : { targeting }),
-        defaultRule: { variation: flag.defaultVariation },
+        defaultRule: served(flag.defaultRule, flag.variations),
         ...(Object.keys(metadata).length === 0 ? {} : { metadata }),
         ...(flag.enabled ? {} : { disable: true }),
         ...(flag.trackEvents ? {} : { trackEvents: false }),
@@ -38,6 +38,49 @@ export function toOutput(flag: Flag) {
     },
   }
 }
+
+// What a rule or the default serves, in GoFeatureFlag's keys. A rule's single variation keeps
+// the brief's single-number percentage before it (ADR 0002); a percentage rollout puts a
+// variation -> weight map in its place.
+function served(serve: Serve, variations: Array<Variation>) {
+  switch (serve.kind) {
+    case 'variation':
+      return {
+        ...('percentage' in serve && serve.percentage !== ''
+          ? { percentage: Number(serve.percentage) }
+          : {}),
+        variation: serve.variation,
+      }
+    case 'percentage':
+      return {
+        percentage: Object.fromEntries(
+          variations.map((v) => [v.name, Number(serve.weights[v.id] ?? '')]),
+        ),
+      }
+    case 'progressive':
+      return {
+        progressiveRollout: {
+          initial: step(serve.initial),
+          end: step(serve.end),
+        },
+      }
+  }
+}
+
+// datetime-local text is local time; toISOString writes that instant in UTC.
+const step = ({
+  variation,
+  percentage,
+  date,
+}: {
+  variation: string
+  percentage: string
+  date: string
+}) => ({
+  variation,
+  percentage: Number(percentage),
+  date: new Date(date).toISOString(),
+})
 
 // The text the form holds -> the value the output prints. A Record over the types, so a new
 // type cannot fall through to a string.

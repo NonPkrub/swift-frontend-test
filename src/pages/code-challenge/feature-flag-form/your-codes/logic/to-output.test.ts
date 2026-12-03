@@ -26,11 +26,74 @@ test('a rule without a percentage has no percentage key', () => {
   const flag = sampleFlag()
   const output = toOutput({
     ...flag,
-    rules: [{ ...flag.rules[0], percentage: '' }],
+    rules: [
+      {
+        ...flag.rules[0],
+        serve: { kind: 'variation', variation: 'on', percentage: '' },
+      },
+    ],
   })
   expect(output.flags['my-new-feature'].targeting).toStrictEqual([
     { query: "group == 'beta'", variation: 'on' },
   ])
+})
+
+test('a percentage rollout prints a weight per variation in place of variation, for a rule and the default', () => {
+  const flag = sampleFlag()
+  const [on, off] = flag.variations
+  const output = toOutput({
+    ...flag,
+    rules: [
+      {
+        ...flag.rules[0],
+        serve: {
+          kind: 'percentage',
+          weights: { [on.id]: '30', [off.id]: '70' },
+        },
+      },
+    ],
+    // Weights are keyed by variation id; a missing or blank one prints 0.
+    defaultRule: { kind: 'percentage', weights: { [off.id]: '100' } },
+  })
+  expect(output.flags['my-new-feature'].targeting).toStrictEqual([
+    { query: "group == 'beta'", percentage: { on: 30, off: 70 } },
+  ])
+  expect(output.flags['my-new-feature'].defaultRule).toStrictEqual({
+    percentage: { on: 0, off: 100 },
+  })
+})
+
+test('a progressive rollout prints initial and end with ISO dates, for a rule and the default', () => {
+  const flag = sampleFlag()
+  const progressive = {
+    kind: 'progressive' as const,
+    initial: { variation: 'off', percentage: '0', date: '2026-01-01T09:00' },
+    end: { variation: 'on', percentage: '100', date: '2026-01-08T17:30' },
+  }
+  // datetime-local holds local wall time; the output is that instant in ISO form.
+  const progressiveRollout = {
+    initial: {
+      variation: 'off',
+      percentage: 0,
+      date: new Date(2026, 0, 1, 9, 0).toISOString(),
+    },
+    end: {
+      variation: 'on',
+      percentage: 100,
+      date: new Date(2026, 0, 8, 17, 30).toISOString(),
+    },
+  }
+  const output = toOutput({
+    ...flag,
+    rules: [{ ...flag.rules[0], serve: progressive }],
+    defaultRule: progressive,
+  })
+  expect(output.flags['my-new-feature'].targeting).toStrictEqual([
+    { query: "group == 'beta'", progressiveRollout },
+  ])
+  expect(output.flags['my-new-feature'].defaultRule).toStrictEqual({
+    progressiveRollout,
+  })
 })
 
 test('no rules: targeting is left out', () => {
@@ -123,7 +186,7 @@ test('number and string variation values come out as real numbers and strings', 
       { ...first, name: 'low', value: '10' },
       { ...second, name: 'high', value: '-2.5' },
     ],
-    defaultVariation: 'low',
+    defaultRule: { kind: 'variation', variation: 'low' },
   })
   expect(numbers.flags.limit.variations).toStrictEqual({ low: 10, high: -2.5 })
 
@@ -135,7 +198,7 @@ test('number and string variation values come out as real numbers and strings', 
       { ...first, name: 'dark', value: 'true' },
       { ...second, name: 'light', value: '42' },
     ],
-    defaultVariation: 'light',
+    defaultRule: { kind: 'variation', variation: 'light' },
   })
   expect(strings.flags.theme.variations).toStrictEqual({
     dark: 'true',

@@ -1,6 +1,7 @@
 import type { Flag, Metadata, Rule, Variation } from '../schema/flag'
 import type { Condition, Group } from '../schema/group'
 import type { Operator } from '../schema/operators'
+import type { RuleServe, ServeKind } from '../schema/serve'
 
 // The brief's sample flag: the editor opens with it, so the preview starts as expected.json.
 export function sampleFlag(): Flag {
@@ -13,12 +14,11 @@ export function sampleFlag(): Flag {
     version: '',
     type: 'boolean',
     variations: [newVariation('on', 'true'), newVariation('off', 'false')],
-    defaultVariation: 'off',
+    defaultRule: { kind: 'variation', variation: 'off' },
     rules: [
       {
         ...newRule(1),
-        variation: 'on',
-        percentage: '50',
+        serve: { kind: 'variation', variation: 'on', percentage: '50' },
         group: newGroup([newCondition('group', '==', 'beta')]),
       },
     ],
@@ -39,10 +39,31 @@ export function newRule(n: number): Rule {
   return {
     id: crypto.randomUUID(),
     name: `Rule ${n}`,
-    variation: '',
-    percentage: '',
+    serve: newServe('variation', []),
     group: newGroup(),
   }
+}
+
+// What a rule or the default serves right after its mode is picked. The author chooses a
+// variation again. A percentage rollout starts split evenly, the first variations taking the
+// remainder, so it adds up to 100 at once. A progressive rollout goes from 0% to 100%, and the
+// author picks its variations and dates. This is a rule's shape: the default rule's variation
+// has no percentage, and Zod drops that key when it parses the default.
+export function newServe(
+  kind: ServeKind,
+  variations: Array<{ id: string }>,
+): RuleServe {
+  if (kind === 'variation') return { kind, variation: '', percentage: '' }
+  if (kind === 'percentage') {
+    const { length } = variations
+    const weights = variations.map(({ id }, i) => [
+      id,
+      String(Math.floor(100 / length) + (i < 100 % length ? 1 : 0)),
+    ])
+    return { kind, weights: Object.fromEntries(weights) }
+  }
+  const step = (percentage: string) => ({ variation: '', percentage, date: '' })
+  return { kind, initial: step('0'), end: step('100') }
 }
 
 export function newCondition(

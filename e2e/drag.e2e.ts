@@ -41,7 +41,10 @@ test('dragging a rule reorders the preview, and Up/Down still work', async ({
     .getByLabel('Group 1 condition 1 value', { exact: true })
     .fill('admin')
   // The preview shows only a valid flag, so the new rule needs a variation to serve.
-  await rule2.getByLabel('Rule 2 Serve').selectOption('on')
+  // By exact name: the label text also holds the options, and "Rule 2 Serve mode" contains it.
+  await rule2
+    .getByRole('combobox', { name: 'Rule 2 Serve', exact: true })
+    .selectOption('on')
   expect(await queries(page)).toEqual(["group == 'beta'", "role == 'admin'"])
 
   // Dragging from inside an input selects text; it does not move the rule.

@@ -5,11 +5,10 @@ import { Button } from '#/components/ui/button'
 import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
 import { newRule } from '../logic/factories'
-import { labelText, tap } from './classes'
-import { fieldError } from './field-error'
+import { tap } from './classes'
 import { RuleGroup } from './rule-group'
+import { ServeFields } from './serve-fields'
 import type { FlagForm } from './use-flag-form'
-import { VariationSelect } from './variation-select'
 
 // Targeting rules in priority order: the first rule that matches wins.
 export function RuleList({ form }: { form: FlagForm }) {
@@ -153,43 +152,11 @@ export function RuleList({ form }: { form: FlagForm }) {
                       </Button>
                     </div>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <VariationSelect
-                      form={form}
-                      name={`rules[${i}].variation`}
-                      label="Serve"
-                      context={`Rule ${n}`}
-                    />
-                    <form.Field name={`rules[${i}].percentage`}>
-                      {(sub) => {
-                        const { aria, error } = fieldError(sub)
-                        return (
-                          <div className="space-y-1">
-                            <label className="block space-y-1">
-                              <span className={labelText}>
-                                <span className="sr-only">Rule {n} </span>
-                                Rollout percentage
-                              </span>
-                              <Input
-                                {...aria}
-                                className={tap}
-                                type="number"
-                                min={0}
-                                max={100}
-                                step={1}
-                                placeholder="Empty: every match"
-                                value={sub.state.value}
-                                onChange={(e) =>
-                                  sub.handleChange(e.target.value)
-                                }
-                              />
-                            </label>
-                            {error}
-                          </div>
-                        )
-                      }}
-                    </form.Field>
-                  </div>
+                  <ServeFields
+                    form={form}
+                    name={`rules[${i}].serve`}
+                    context={`Rule ${n}`}
+                  />
                   <RuleGroup
                     form={form}
                     name={`rules[${i}].group`}

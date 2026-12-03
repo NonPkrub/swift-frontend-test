@@ -18,9 +18,9 @@ import { focusRing, labelText, selectClass, tap } from './classes'
 import { fieldError, formIssues } from './field-error'
 import { MetadataList } from './metadata-list'
 import { RuleList } from './rule-list'
+import { ServeFields } from './serve-fields'
 import { useFlagForm } from './use-flag-form'
 import type { FlagForm } from './use-flag-form'
-import { VariationSelect } from './variation-select'
 
 const sectionClass =
   'min-w-0 space-y-3 rounded-xl border border-border p-3 sm:p-4'
@@ -317,7 +317,7 @@ export function FlagEditor() {
 
         <fieldset className={sectionClass}>
           <legend className="px-1 font-semibold">Default rule</legend>
-          <VariationSelect form={form} name="defaultVariation" label="Serve" />
+          <ServeFields form={form} name="defaultRule" />
         </fieldset>
       </form>
 

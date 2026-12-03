@@ -28,3 +28,6 @@ export function useFlagForm() {
 }
 
 export type FlagForm = ReturnType<typeof useFlagForm>
+
+// Where a serve lives in the form: each rule's, and the default rule's.
+export type ServeName = 'defaultRule' | `rules[${number}].serve`
