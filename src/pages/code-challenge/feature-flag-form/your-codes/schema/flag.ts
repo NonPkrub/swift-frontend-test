@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import { groupSchema } from './group'
 
+// Exported so a variation-name field can show this one untouched: it comes from editing
+// the other copy, so the copy you did not touch must show it too.
+export const DUPLICATE_NAME = 'Variation names must be unique'
+
 export const flagTypes = ['boolean', 'string', 'number'] as const
 export type FlagType = (typeof flagTypes)[number]
 
@@ -61,7 +65,7 @@ export const flagSchema = z
         ctx.addIssue({
           code: 'custom',
           path: ['variations', i, 'name'],
-          message: 'Variation names must be unique',
+          message: DUPLICATE_NAME,
         })
       }
       if (!valueFitsType(flag.type, variation.value)) {

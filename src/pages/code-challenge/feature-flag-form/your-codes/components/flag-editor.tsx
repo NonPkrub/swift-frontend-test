@@ -8,7 +8,12 @@ import { Input } from '#/components/ui/input'
 import { cn } from '#/lib/utils'
 import { newVariation } from '../logic/factories'
 import { toOutput } from '../logic/to-output'
-import { flagSchema, flagTypes, valueFitsType } from '../schema/flag'
+import {
+  DUPLICATE_NAME,
+  flagSchema,
+  flagTypes,
+  valueFitsType,
+} from '../schema/flag'
 import { focusRing, labelText, selectClass, tap } from './classes'
 import { fieldError, formIssues } from './field-error'
 import { RuleList } from './rule-list'
@@ -180,7 +185,10 @@ export function FlagEditor() {
                   <div key={variation.id} className="flex items-start gap-2">
                     <form.Field name={`variations[${i}].name`}>
                       {(sub) => {
-                        const { aria, error } = fieldError(sub)
+                        const duplicate =
+                          formIssues(sub.form.state)[sub.name]?.[0]?.message ===
+                          DUPLICATE_NAME
+                        const { aria, error } = fieldError(sub, duplicate)
                         return (
                           <div className="min-w-0 flex-1 space-y-1">
                             <Input

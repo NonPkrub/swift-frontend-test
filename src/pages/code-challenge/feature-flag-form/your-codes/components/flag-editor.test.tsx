@@ -82,6 +82,20 @@ test('typing a name another variation already has shows the error under the type
   )
 })
 
+test('a duplicate name shows on both copies, so the count matches the messages shown', () => {
+  render(<FlagEditor />)
+  fireEvent.change(screen.getByLabelText('Variation 1 name'), {
+    target: { value: 'off' },
+  })
+
+  const offName = screen.getByLabelText('Variation 2 name')
+  expect(offName.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getAllByText('Variation names must be unique')).toHaveLength(2)
+  // Both copies, plus Rule 1 now serving a variation that no longer exists.
+  expect(screen.getByRole('status').textContent).toMatch(/^3 problems/)
+  expect(document.querySelectorAll('p[id$="-error"]')).toHaveLength(3)
+})
+
 const targeting = () =>
   JSON.parse(preview()).flags['my-new-feature'].targeting as Array<{
     query: string

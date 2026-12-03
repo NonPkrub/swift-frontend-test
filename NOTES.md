@@ -75,8 +75,8 @@ The brief asks for "Group & Role management" and does not define either word. I 
 - Every change runs the whole Zod schema. Each issue carries its path, so its message shows under the matching control.
 - A message shows once its field is touched. A fresh form shows no errors.
 - **Show problems** submits the form. Submitting touches every field, so every message shows, and focus moves to the first invalid control.
-- Two kinds of error show on an untouched field, because they come from editing a different field. One is a rule or default that points at a renamed or removed variation. The other is a group left empty after its last member was removed.
-- A duplicate variation name puts its error on every copy, so the message shows under the name just typed, whichever copy it is.
+- Three kinds of error show on an untouched field, because they come from editing a different field. One is a rule or default that points at a renamed or removed variation. Another is a group left empty after its last member was removed. The third is a duplicate variation name: it shows on every copy, including the one you did not type in, so the problem count always matches the messages a submit reveals.
+- A duplicate variation name puts its error on every copy, and every copy shows it, touched or not.
 - The problem count beside the preview counts every field that has an issue, touched or not. The count equals the number of messages that **Show problems** reveals.
 - The preview shows only output that passed the Zod schema. Swift's brief asks for Zod validation "at every level before it becomes output", so an invalid form never prints JSON such as `"flags": { "": ... }` or `"query": " == ''"`. While there is a problem, the preview keeps the last valid flag and the status beside it says so: "2 problems: preview shows the last valid flag". My first plan kept showing the invalid output with a count next to it. The brief's rule wins over that plan.
 
@@ -102,7 +102,7 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 52 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
+- 53 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
 - 7 Playwright tests in `e2e/` load the real page in Chromium. They check the first-load output, the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
