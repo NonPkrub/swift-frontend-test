@@ -173,4 +173,9 @@
   html {
     @apply font-sans;
   }
+  /* The page background, for every page and theme. It used to come only from the sidebar's
+     wrapper, so without the sidebar a dark theme showed dark cards on a white page. */
+  body {
+    @apply bg-background text-foreground;
+  }
 }

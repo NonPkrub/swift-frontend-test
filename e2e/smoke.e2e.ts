@@ -47,3 +47,18 @@ test('the page shows only the editor, not the brief', async ({ page }) => {
     }),
   ).toHaveCount(0)
 })
+
+test('no sidebar: a slim header holds only the theme toggle', async ({
+  page,
+}) => {
+  await page.goto('/code-challenge/feature-flag-form')
+  await expect(
+    page.getByRole('button', { name: 'Toggle Sidebar' }),
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole('link', { name: 'The Feature Flag Editor' }),
+  ).toHaveCount(0)
+  const header = page.getByRole('banner')
+  await expect(header.getByRole('button')).toHaveCount(1)
+  await expect(header.getByRole('button')).toHaveText(/^(Auto|Light|Dark)$/)
+})

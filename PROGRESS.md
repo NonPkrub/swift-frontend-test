@@ -5,7 +5,7 @@ How this half was built, in order. Decisions with their reasons are in `NOTES.md
 ## Status
 
 - The Feature Flag Editor is complete, including the optional drag-and-drop for rules.
-- 54 unit tests (Vitest) and 8 browser tests (Playwright): only the editor on the page, first-load output, keyboard-only use, phone and desktop layout, dark mode, drag-and-drop. Type check, lint, format and the production build pass.
+- 54 unit tests (Vitest) and 9 browser tests (Playwright): only the editor under a slim header, no sidebar, first-load output, keyboard-only use, phone and desktop layout, dark mode, drag-and-drop. Type check, lint, format and the production build pass.
 - The README run steps were checked in a fresh clone on Windows.
 - Run commands as `pnpm <script>`, or `corepack pnpm@10.20.0 <script>` where plain `pnpm` is missing (see Workarounds).
 
@@ -64,6 +64,7 @@ How this half was built, in order. Decisions with their reasons are in `NOTES.md
 
 ## Log
 
+- 12-03: no sidebar. `layout.tsx` keeps a slim header with only the theme toggle; `app-sidebar.tsx` deleted (no other user). Test first: "no sidebar: a slim header holds only the theme toggle" failed (2 Toggle Sidebar controls), then passed. The dark-mode tests then failed loudly: the page background had come only from the sidebar's wrapper, so `body` now gets `bg-background text-foreground` in `styles.css`. Checked in a dark full-page screenshot.
 - 12-03: the route shows only the Feature Flag Editor; `index.tsx` renders it directly instead of Swift's assignment page (kept in the repo, unrendered). Test first: "the page shows only the editor, not the brief" failed (the "Coding Challenge" heading was there), then passed.
 - 12-03: the flag key also accepts `_`, `.` and `/` (still lowercase, no spaces), so flags can be namespaced like `checkout/new-flow`. Test first: "the key may also use underscores, dots and slashes, still lowercase" failed on `checkout/new-flow`, then passed; it also pins that uppercase, spaces, `@` and `+` stay rejected.
 - 12-03: manual test, step 6: renaming a variation to an existing name counted 3 problems but showed 2 messages, because the untouched copy hid its duplicate error. The variation-name field now shows that one error untouched (`DUPLICATE_NAME` exported from `schema/flag.ts`). Test first: "a duplicate name shows on both copies, so the count matches the messages shown" failed (`aria-invalid` null on the untouched copy), then passed. Step 14 reproduced exactly as the checklist says on this build.
