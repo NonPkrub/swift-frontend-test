@@ -97,7 +97,7 @@ The form is on the left and the live JSON preview is on the right. On a phone th
 ### 3. Run the tests
 
 ```bash
-pnpm test                               # 71 Vitest unit and component tests
+pnpm test                               # 73 Vitest unit and component tests
 pnpm exec playwright install chromium   # first time only: downloads the browser
 pnpm e2e                                # 12 Playwright tests in Chromium
 ```

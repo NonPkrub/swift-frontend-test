@@ -350,3 +350,16 @@ test('the default rule must name an existing variation', () => {
     ).toEqual([['defaultRule', 'variation']])
   }
 })
+
+test('an attribute or a variation name of only spaces is blank', () => {
+  expect(errorPaths(withCondition({ attribute: '   ' }))).toEqual([
+    conditionPath('attribute'),
+  ])
+  const flag = sampleFlag()
+  const variations = [{ ...flag.variations[0], name: '  ' }, flag.variations[1]]
+  expect(errorPaths({ ...flag, variations })).toContainEqual([
+    'variations',
+    0,
+    'name',
+  ])
+})

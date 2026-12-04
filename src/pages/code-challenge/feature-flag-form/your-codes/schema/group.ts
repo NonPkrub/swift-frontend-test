@@ -6,17 +6,18 @@ export const conditionSchema = z
   .object({
     kind: z.literal('condition'),
     id: z.string(),
-    attribute: z.string().min(1, 'Enter an attribute'),
+    // Trimmed, so the query is built from the same text the checks read.
+    attribute: z.string().trim().min(1, 'Enter an attribute'),
     // Object.keys is typed string[]; these are exactly the table's keys.
     operator: z.enum(Object.keys(OPERATORS) as [Operator, ...Operator[]]),
-    value: z.string(),
+    value: z.string().trim(),
   })
   .superRefine((condition, ctx) => {
     const { input } = OPERATORS[condition.operator]
     const empty =
       input === 'list'
         ? listItems(condition.value).length === 0
-        : condition.value.trim() === ''
+        : condition.value === ''
     if (input !== 'none' && empty) {
       ctx.addIssue({
         code: 'custom',

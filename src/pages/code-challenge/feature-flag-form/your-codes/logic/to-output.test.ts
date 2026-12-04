@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { newMetadata, sampleFlag } from './factories'
+import { flagSchema } from '../schema/flag'
+import { newCondition, newGroup, newMetadata, sampleFlag } from './factories'
 import { toOutput } from './to-output'
 
 // expected.json from the brief (assignment.tsx), typed out by hand.
@@ -204,4 +205,22 @@ test('number and string variation values come out as real numbers and strings', 
     dark: 'true',
     light: '42',
   })
+})
+
+test('the query is built from the trimmed attribute and value, as the checks read them', () => {
+  const flag = sampleFlag()
+  const group = newGroup([newCondition(' role ', '==', ' admin ')])
+  const age = newGroup([newCondition('age', '>=', ' 21 ')])
+  const parsed = flagSchema.parse({
+    ...flag,
+    rules: [
+      { ...flag.rules[0], group },
+      { ...flag.rules[0], id: 'r2', group: age },
+    ],
+  })
+  const targeting = toOutput(parsed).flags['my-new-feature'].targeting
+  expect(targeting?.map((rule) => rule.query)).toEqual([
+    "role == 'admin'",
+    'age >= 21',
+  ])
 })

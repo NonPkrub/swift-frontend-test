@@ -43,7 +43,8 @@ export const valueFitsType = (type: FlagType, value: string) =>
 
 const variationSchema = z.object({
   id: z.string(),
-  name: z.string().min(1, 'Enter a name'),
+  // Not trimmed: rules serve a variation by its name, so the name stays exactly as typed.
+  name: z.string().refine((name) => name.trim() !== '', 'Enter a name'),
   value: z.string(),
 })
 
