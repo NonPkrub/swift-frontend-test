@@ -44,13 +44,30 @@ function useDarkPage() {
 // Swift's brief: Zod checks the data at every level before it becomes output. So the preview
 // shows a flag only once the whole schema passes, and while the form is invalid it keeps the last
 // valid one.
+// The output text for valid form values, or undefined while any field has a problem.
+// The preview and Download both read it, so the file always matches the preview.
+function outputText(values: unknown) {
+  const parsed = flagSchema.safeParse(values)
+  return parsed.success
+    ? JSON.stringify(toOutput(parsed.data), null, 2)
+    : undefined
+}
+
+function download(text: string) {
+  const url = URL.createObjectURL(
+    new Blob([text + '\n'], { type: 'application/json' }),
+  )
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'flags.json'
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
 function JsonPreview({ form }: { form: FlagForm }) {
   const dark = useDarkPage()
   const values = useStore(form.store, (state) => state.values)
-  const parsed = flagSchema.safeParse(values)
-  const output = parsed.success
-    ? JSON.stringify(toOutput(parsed.data), null, 2)
-    : undefined
+  const output = outputText(values)
   // React's pattern for remembering a value from an earlier render: set state while rendering,
   // only when it differs, so it settles. This holds output text, never form data.
   const [lastValid, setLastValid] = useState(output)
@@ -349,6 +366,20 @@ export function FlagEditor() {
                     ? 'No problems'
                     : `${problems} problem${problems === 1 ? '' : 's'}: preview shows the last valid flag`}
                 </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className={tap}
+                  // Off while there are problems: the preview then shows an older flag than the form.
+                  disabled={problems > 0}
+                  onClick={() => {
+                    const text = outputText(form.state.values)
+                    if (text !== undefined) download(text)
+                  }}
+                >
+                  Download
+                </Button>
                 {problems > 0 && (
                   <Button
                     type="submit"

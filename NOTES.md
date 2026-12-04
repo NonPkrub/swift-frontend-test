@@ -88,6 +88,8 @@ What stays different on purpose:
 - The output keeps the brief's `{ "flags": { "<key>": … } }` wrapper.
 - A rule that serves one variation keeps the brief's single-number `"percentage": 50` beside `"variation"` (ADR 0002).
 
+**Download.** A Download button beside the preview saves the output as `flags.json`. The preview and the button read the same `outputText` function, so the file always matches the preview. The button is off while the form has problems, because the preview then shows the last valid flag, not what the form holds, and a file that silently differs from the form would surprise.
+
 ## Group and Role
 
 The brief asks for "Group & Role management" and does not define either word. I read both as parts of a targeting query, because the editor's output is a flag config.
@@ -128,8 +130,8 @@ The brief asks for a deeply nested form with no needless re-renders. `components
 
 ## Testing
 
-- 70 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
-- 10 Playwright tests in `e2e/` load the real page in Chromium. They check that the page shows only the editor under a slim header with the theme toggle, the first-load output, the GoFeatureFlag features together (track events off, a version, a metadata row and a percentage rollout in the preview), the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
+- 71 Vitest tests sit next to the code they cover. `schema/flag.test.ts` checks validation and error paths. `logic/query.test.ts` and `logic/to-output.test.ts` check the query strings and the JSON. `components/*.test.tsx` render the editor in jsdom and find controls by their accessible names. `components/re-renders.test.tsx` counts which fields re-render (see "Re-renders").
+- 12 Playwright tests in `e2e/` load the real page in Chromium. They check that Download saves the previewed flag as `flags.json` and is off while there are problems, and that the page shows only the editor under a slim header with the theme toggle, the first-load output, the GoFeatureFlag features together (track events off, a version, a metadata row and a percentage rollout in the preview), the keyboard walk-through, dragging a rule (then Up and Down), the layout at 390px and 1280px, and dark mode: the theme toggle and "Auto" on a dark OS both turn the page and the Monaco preview dark, with no sideways scroll at 390px.
 - The brief's `expected.json` is checked three times: `toOutput` of the sample flag (unit), the preview text after the first render (jsdom), and the text inside the real Monaco editor (Playwright).
 - To check that a test can fail, I broke the code on purpose, for example by dropping the parentheses or by showing errors on untouched fields, and saw the matching test fail. `PROGRESS.md` lists each one.
 

@@ -97,9 +97,9 @@ The form is on the left and the live JSON preview is on the right. On a phone th
 ### 3. Run the tests
 
 ```bash
-pnpm test                               # 70 Vitest unit and component tests
+pnpm test                               # 71 Vitest unit and component tests
 pnpm exec playwright install chromium   # first time only: downloads the browser
-pnpm e2e                                # 10 Playwright tests in Chromium
+pnpm e2e                                # 12 Playwright tests in Chromium
 ```
 
 `pnpm e2e` starts the dev server on port 3000, or uses the one that is already running there. It does not change the screenshots above. To regenerate them, run `SCREENSHOTS=1 pnpm e2e` in Bash.

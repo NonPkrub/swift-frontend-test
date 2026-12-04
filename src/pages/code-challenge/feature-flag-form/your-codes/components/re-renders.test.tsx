@@ -69,7 +69,9 @@ test('typing in a nested condition re-renders that field only, valid or not', ()
   expect(status()).toBe('No problems')
   expect(rendered).toEqual([edited, edited])
   expect(preview()).toContain("role == 'owner'")
-})
+  // It builds three nested groups in jsdom: about 2.5 s alone, past the 5 s default on a
+  // loaded machine, so it gets its own limit.
+}, 15_000)
 
 test('typing a percentage-rollout weight re-renders that weight and the total only', () => {
   render(<FlagEditor />)
